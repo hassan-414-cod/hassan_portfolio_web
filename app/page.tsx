@@ -105,7 +105,7 @@ export default function Portfolio() {
       <section id="home" className="hero">
         <div className="hero-content reveal" ref={addToRefs}>
           <div className="hero-greeting">
-            Hi, I&apos;m <span className="hero-greeting-name">Hassan Mahmud</span>
+            <span className="hero-greeting-name">Hassan Mahmud</span>
           </div>
           <h2 className="hero-title">Web Developer</h2>
           <p className="hero-bio">Building fast, responsive, and user-friendly web experiences with a focus on modern, premium design. Let&apos;s build something amazing together.</p>

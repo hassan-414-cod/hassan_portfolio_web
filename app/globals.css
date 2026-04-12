@@ -164,20 +164,23 @@ ul {
 .hero {
   min-height: 100vh;
   display: flex;
-  flex-direction: row;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  text-align: left;
-  padding: 0 5%;
+  text-align: center;
+  padding: 120px 5% 60px;
   position: relative;
   max-width: 1400px;
   margin: 0 auto;
 }
 
 .hero-content {
-  flex: 1;
-  max-width: 600px;
+  width: 100%;
+  max-width: 800px;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .hero-greeting {
@@ -186,6 +189,7 @@ ul {
   margin-bottom: 0.5rem;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 15px;
 }
 
@@ -216,6 +220,7 @@ ul {
   gap: 1.5rem;
   margin-bottom: 2rem;
   align-items: center;
+  justify-content: center;
 }
 
 .hero-social-icon {
@@ -231,10 +236,12 @@ ul {
 .hero-buttons {
   display: flex;
   gap: 1.5rem;
+  justify-content: center;
 }
 
 .hero-image-container {
-  flex: 1;
+  margin-top: 4rem;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -249,7 +256,6 @@ ul {
   border-radius: 50%;
   position: absolute;
   z-index: -1;
-  right: 5%;
 }
 
 .hero-circle-small {
@@ -260,7 +266,7 @@ ul {
   position: absolute;
   z-index: -2;
   top: -20px;
-  right: 350px;
+  right: 20%;
 }
 
 .hero-circle-medium {
@@ -271,7 +277,7 @@ ul {
   position: absolute;
   z-index: -2;
   bottom: -50px;
-  right: -20px;
+  left: 20%;
 }
 
 .hero-image {
@@ -616,29 +622,10 @@ ul {
 /* Responsive */
 @media (max-width: 992px) {
   .hero {
-    flex-direction: column;
-    text-align: center;
     padding-top: 8rem;
   }
   
-  .hero-greeting {
-    justify-content: center;
-  }
-  
-  .hero-socials {
-    justify-content: center;
-  }
-  
-  .hero-buttons {
-    justify-content: center;
-  }
-  
-  .hero-image-container {
-    margin-top: 4rem;
-  }
-  
   .hero-circle {
-    right: auto;
     width: 350px;
     height: 350px;
   }
