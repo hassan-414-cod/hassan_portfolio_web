@@ -1,0 +1,187 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+
+export default function Portfolio() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<any>(null);
+  const revealRefs = useRef<HTMLElement[]>([]);
+
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+  };
+
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+    setIsMenuOpen(false);
+  };
+
+  useEffect(() => {
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.15
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    const currentRefs = revealRefs.current;
+    currentRefs.forEach(ref => {
+      if (ref) observer.observe(ref);
+    });
+
+    return () => {
+      currentRefs.forEach(ref => {
+        if (ref) observer.unobserve(ref);
+      });
+    };
+  }, []);
+
+  const addToRefs = (el: HTMLElement | null) => {
+    if (el && !revealRefs.current.includes(el)) {
+      revealRefs.current.push(el);
+    }
+  };
+
+  const projects = [
+    {
+      title: "Namkeen Flavor Forge",
+      description: "Flavor exploration platform for snack lovers",
+      url: "https://namkeen-flavor-forge.vercel.app/"
+    },
+    {
+      title: "Buy Now",
+      description: "Modern e-commerce product showcase",
+      url: "https://buy-now-six.vercel.app/"
+    },
+    {
+      title: "Logistics Pakistan",
+      description: "Supply chain and logistics management UI",
+      url: "https://logisitcspakistan.vercel.app/"
+    },
+    {
+      title: "Digital Hub",
+      description: "Digital services and agency frontend",
+      url: "https://digital-hub-alpha.vercel.app/"
+    }
+  ];
+
+  return (
+    <>
+      {/* Navbar */}
+      <nav className="navbar">
+        <div className="logo">HM</div>
+        <div className="hamburger" onClick={toggleMenu}>
+          <i className={`fas ${isMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
+        </div>
+        <ul className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
+          <li><a href="#home" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('home'); }}>Home</a></li>
+          <li><a href="#work" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('work'); }}>Work</a></li>
+          <li><a href="#contact" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}>Contact</a></li>
+        </ul>
+      </nav>
+
+      {/* Hero Section */}
+      <section id="home" className="hero">
+        <div className="reveal" ref={addToRefs}>
+          <h1 className="hero-name">Hassan Mahmud</h1>
+          <h2 className="hero-title">Web Developer</h2>
+          <p className="hero-bio">Building fast, responsive, and user-friendly web experiences with a focus on modern, premium design.</p>
+        </div>
+      </section>
+
+      {/* Showcase Section */}
+      <section id="work" className="showcase">
+        <h2 className="section-title reveal" ref={addToRefs}>My Recent Work</h2>
+        <div className="projects-grid">
+          {projects.map((project, index) => (
+            <div className="project-card reveal" ref={addToRefs} key={index} style={{ transitionDelay: `${index * 0.1}s` }}>
+              <div className="preview-box skeleton">
+                <iframe 
+                  src={project.url} 
+                  className="preview-iframe"
+                  loading="lazy"
+                  sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                  title={`${project.title} Preview`}
+                ></iframe>
+              </div>
+              <h3 className="project-title">{project.title}</h3>
+              <p className="project-desc">{project.description}</p>
+              <button 
+                className="btn-demo"
+                onClick={() => setSelectedProject(project)}
+              >
+                View Details
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="contact">
+        <div className="reveal" ref={addToRefs}>
+          <h2 className="section-title">Get In Touch</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '1.2rem' }}>Interested in working together? Let&apos;s connect!</p>
+          <div className="contact-links">
+            <a href="mailto:hassanmahmood.4242@gmail.com" className="contact-icon" title="Email">
+              <i className="fas fa-envelope"></i>
+            </a>
+            <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" className="contact-icon linkedin" title="LinkedIn">
+              <i className="fab fa-linkedin"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="footer">
+        <p>&copy; 2025 Hassan Mahmud. Built with HTML/CSS/JS.</p>
+      </footer>
+
+      {/* Modal */}
+      <div className={`modal-overlay ${selectedProject ? 'active' : ''}`} onClick={() => setSelectedProject(null)}>
+        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <button className="modal-close" onClick={() => setSelectedProject(null)}>
+            <i className="fas fa-times"></i>
+          </button>
+          {selectedProject && (
+            <>
+              <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#fff' }}>{selectedProject.title}</h2>
+              <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', fontSize: '1.1rem' }}>{selectedProject.description}</p>
+              <div className="preview-box skeleton" style={{ height: '400px', marginBottom: '2rem' }}>
+                <iframe 
+                  src={selectedProject.url} 
+                  className="preview-iframe"
+                  style={{ opacity: 1, pointerEvents: 'auto' }}
+                  sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                  title={`${selectedProject.title} Full Preview`}
+                ></iframe>
+              </div>
+              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+                <a 
+                  href={selectedProject.url} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="btn-demo"
+                  style={{ width: 'auto' }}
+                >
+                  Open Live Site <i className="fas fa-external-link-alt" style={{ marginLeft: '0.5rem' }}></i>
+                </a>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
