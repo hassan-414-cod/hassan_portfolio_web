@@ -11,15 +11,14 @@ html {
 
 :root {
   --bg-dark: #050505;
-  --bg-gradient: linear-gradient(135deg, #000000 0%, #111111 100%);
+  --bg-gradient: #050505;
   --text-main: #ffffff;
   --text-muted: #a0a0a0;
-  --accent-neon: #00f0ff;
-  --accent-purple: #8a2be2;
+  --accent-primary: #6366f1; /* Bluish purple */
+  --accent-secondary: #8b5cf6;
   --glass-bg: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.08);
-  --glow-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
-  --glow-shadow-purple: 0 0 20px rgba(138, 43, 226, 0.2);
+  --glow-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
   --transition-fast: 0.3s ease-in-out;
   --transition-slow: 0.6s ease-in-out;
 }
@@ -45,7 +44,7 @@ body {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-neon);
+  background: var(--accent-primary);
 }
 
 /* Typography */
@@ -75,12 +74,6 @@ ul {
   to { transform: translateY(0); opacity: 1; }
 }
 
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-15px); }
-  100% { transform: translateY(0px); }
-}
-
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -91,7 +84,7 @@ ul {
   position: fixed;
   top: 0;
   width: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(5, 5, 5, 0.8);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--glass-border);
@@ -104,15 +97,27 @@ ul {
 }
 
 .logo {
-  font-size: 1.8rem;
+  font-size: 2rem;
   font-weight: 800;
-  background: linear-gradient(to right, var(--accent-neon), var(--accent-purple));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--text-main);
   letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  position: relative;
 }
 
-.nav-links {
+.logo-circle {
+  width: 40px;
+  height: 40px;
+  background-color: var(--accent-primary);
+  border-radius: 50%;
+  position: absolute;
+  z-index: -1;
+  left: -10px;
+  opacity: 0.8;
+}
+
+.nav-center {
   display: flex;
   gap: 2.5rem;
 }
@@ -136,12 +141,16 @@ ul {
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent-neon), var(--accent-purple));
+  background: var(--accent-primary);
   transition: width var(--transition-fast);
 }
 
 .nav-link:hover::after {
   width: 100%;
+}
+
+.nav-action {
+  display: block;
 }
 
 .hamburger {
@@ -155,50 +164,124 @@ ul {
 .hero {
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  flex-direction: row;
+  justify-content: space-between;
   align-items: center;
-  text-align: center;
-  padding: 0 20px;
+  text-align: left;
+  padding: 0 5%;
   position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
-.hero::before {
-  content: '';
-  position: absolute;
-  width: 300px;
-  height: 300px;
-  background: var(--accent-purple);
-  filter: blur(150px);
-  opacity: 0.3;
-  top: 20%;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: -1;
-  border-radius: 50%;
+.hero-content {
+  flex: 1;
+  max-width: 600px;
+  z-index: 2;
 }
 
-.hero-name {
-  font-size: 5rem;
-  font-weight: 900;
-  margin-bottom: 1rem;
-  background: linear-gradient(to right, #fff, #aaa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: float 6s ease-in-out infinite;
+.hero-greeting {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.hero-greeting-name {
+  font-family: 'Dancing Script', cursive;
+  font-size: 4.5rem;
+  font-weight: 700;
+  color: var(--text-main);
 }
 
 .hero-title {
-  font-size: 2.5rem;
-  color: var(--accent-neon);
+  font-size: 4rem;
+  color: var(--accent-primary);
   margin-bottom: 1.5rem;
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+  font-weight: 900;
+  text-transform: capitalize;
 }
 
 .hero-bio {
-  font-size: 1.2rem;
-  max-width: 600px;
+  font-size: 1.1rem;
   color: var(--text-muted);
+  margin-bottom: 2rem;
+  line-height: 1.8;
+}
+
+.hero-socials {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  align-items: center;
+}
+
+.hero-social-icon {
+  color: var(--text-main);
+  font-size: 1.5rem;
+  transition: color var(--transition-fast);
+}
+
+.hero-social-icon:hover {
+  color: var(--accent-primary);
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.hero-image-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-circle {
+  width: 450px;
+  height: 450px;
+  background-color: var(--accent-primary);
+  border-radius: 50%;
+  position: absolute;
+  z-index: -1;
+  right: 5%;
+}
+
+.hero-circle-small {
+  width: 120px;
+  height: 120px;
+  background-color: rgba(99, 102, 241, 0.5);
+  border-radius: 50%;
+  position: absolute;
+  z-index: -2;
+  top: -20px;
+  right: 350px;
+}
+
+.hero-circle-medium {
+  width: 200px;
+  height: 200px;
+  background-color: rgba(139, 92, 246, 0.6);
+  border-radius: 50%;
+  position: absolute;
+  z-index: -2;
+  bottom: -50px;
+  right: -20px;
+}
+
+.hero-image {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  object-fit: cover;
+  border-radius: 20px;
+  z-index: 2;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
 }
 
 /* Scroll Reveal Classes */
@@ -238,7 +321,7 @@ ul {
   transform: translateX(-50%);
   width: 50px;
   height: 3px;
-  background: var(--accent-neon);
+  background: var(--accent-primary);
   border-radius: 2px;
   box-shadow: var(--glow-shadow);
 }
@@ -275,7 +358,7 @@ ul {
 
 .project-card:hover {
   transform: translateY(-10px) scale(1.02);
-  border-color: rgba(0, 240, 255, 0.3);
+  border-color: rgba(99, 102, 241, 0.5);
   box-shadow: var(--glow-shadow);
 }
 
@@ -327,12 +410,31 @@ ul {
 }
 
 /* Buttons */
+.btn-primary {
+  display: inline-block;
+  padding: 0.8rem 2rem;
+  background: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+  text-align: center;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--accent-secondary);
+  box-shadow: var(--glow-shadow);
+  transform: translateY(-2px);
+}
+
 .btn-demo {
   display: inline-block;
   padding: 0.8rem 2rem;
   background: transparent;
   color: var(--text-main);
-  border: 1px solid var(--accent-neon);
+  border: 1px solid var(--accent-primary);
   border-radius: 30px;
   font-weight: 600;
   transition: all var(--transition-fast);
@@ -351,7 +453,7 @@ ul {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-neon), var(--accent-purple));
+  background: var(--accent-primary);
   z-index: -1;
   transition: opacity var(--transition-fast);
   opacity: 0;
@@ -429,8 +531,8 @@ ul {
 }
 
 .modal-close:hover {
-  color: var(--accent-neon);
-  background: rgba(0, 240, 255, 0.1);
+  color: var(--accent-primary);
+  background: rgba(99, 102, 241, 0.1);
   transform: rotate(90deg);
 }
 
@@ -446,7 +548,7 @@ ul {
   position: absolute;
   width: 400px;
   height: 400px;
-  background: var(--accent-neon);
+  background: var(--accent-primary);
   filter: blur(200px);
   opacity: 0.1;
   bottom: 0;
@@ -474,7 +576,7 @@ ul {
   position: absolute;
   width: 100%;
   height: 100%;
-  background: var(--accent-neon);
+  background: var(--accent-primary);
   filter: blur(15px);
   opacity: 0;
   transition: opacity var(--transition-fast);
@@ -512,8 +614,38 @@ ul {
 }
 
 /* Responsive */
+@media (max-width: 992px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding-top: 8rem;
+  }
+  
+  .hero-greeting {
+    justify-content: center;
+  }
+  
+  .hero-socials {
+    justify-content: center;
+  }
+  
+  .hero-buttons {
+    justify-content: center;
+  }
+  
+  .hero-image-container {
+    margin-top: 4rem;
+  }
+  
+  .hero-circle {
+    right: auto;
+    width: 350px;
+    height: 350px;
+  }
+}
+
 @media (max-width: 768px) {
-  .nav-links {
+  .nav-center {
     display: flex;
     flex-direction: column;
     position: absolute;
@@ -530,21 +662,25 @@ ul {
     z-index: -1;
   }
 
-  .nav-links.active {
+  .nav-center.active {
     transform: translateY(0);
     opacity: 1;
+  }
+
+  .nav-action {
+    display: none;
   }
 
   .hamburger {
     display: block;
   }
 
-  .hero-name {
-    font-size: 3rem;
+  .hero-greeting-name {
+    font-size: 3.5rem;
   }
 
   .hero-title {
-    font-size: 1.8rem;
+    font-size: 2.5rem;
   }
   
   .section-title {

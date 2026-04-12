@@ -84,29 +84,56 @@ export default function Portfolio() {
     <>
       {/* Navbar */}
       <nav className="navbar">
-        <div className="logo">HM</div>
+        <div className="logo">
+          <div className="logo-circle"></div>
+          Hassan
+        </div>
+        <ul className={`nav-center ${isMenuOpen ? 'active' : ''}`}>
+          <li><a href="#home" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('home'); }}>Home</a></li>
+          <li><a href="#work" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('work'); }}>Projects</a></li>
+          <li><a href="#contact" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}>Contact</a></li>
+        </ul>
+        <div className="nav-action">
+          <button className="btn-primary" onClick={() => scrollToSection('contact')}>Contact</button>
+        </div>
         <div className="hamburger" onClick={toggleMenu}>
           <i className={`fas ${isMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
         </div>
-        <ul className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
-          <li><a href="#home" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('home'); }}>Home</a></li>
-          <li><a href="#work" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('work'); }}>Work</a></li>
-          <li><a href="#contact" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}>Contact</a></li>
-        </ul>
       </nav>
 
       {/* Hero Section */}
       <section id="home" className="hero">
-        <div className="reveal" ref={addToRefs}>
-          <h1 className="hero-name">Hassan Mahmud</h1>
+        <div className="hero-content reveal" ref={addToRefs}>
+          <div className="hero-greeting">
+            Hi, I&apos;m <span className="hero-greeting-name">Hassan Mahmud</span>
+          </div>
           <h2 className="hero-title">Web Developer</h2>
-          <p className="hero-bio">Building fast, responsive, and user-friendly web experiences with a focus on modern, premium design.</p>
+          <p className="hero-bio">Building fast, responsive, and user-friendly web experiences with a focus on modern, premium design. Let&apos;s build something amazing together.</p>
+          
+          <div className="hero-socials">
+            <span style={{ marginRight: '10px' }}>Find Me on</span>
+            <a href="mailto:hassanmahmood.4242@gmail.com" className="hero-social-icon"><i className="fas fa-envelope"></i></a>
+            <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" className="hero-social-icon"><i className="fab fa-linkedin"></i></a>
+            <a href="#" className="hero-social-icon"><i className="fab fa-github"></i></a>
+          </div>
+
+          <div className="hero-buttons">
+            <button className="btn-primary" onClick={() => scrollToSection('contact')}>Hire me</button>
+            <button className="btn-demo" onClick={() => scrollToSection('work')} style={{ width: 'auto' }}>Projects</button>
+          </div>
+        </div>
+        
+        <div className="hero-image-container reveal" ref={addToRefs}>
+          <div className="hero-circle"></div>
+          <div className="hero-circle-small"></div>
+          <div className="hero-circle-medium"></div>
+          <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Computer Setup" className="hero-image" />
         </div>
       </section>
 
       {/* Showcase Section */}
       <section id="work" className="showcase">
-        <h2 className="section-title reveal" ref={addToRefs}>My Recent Work</h2>
+        <h2 className="section-title reveal" ref={addToRefs}>My Projects</h2>
         <div className="projects-grid">
           {projects.map((project, index) => (
             <div className="project-card reveal" ref={addToRefs} key={index} style={{ transitionDelay: `${index * 0.1}s` }}>
