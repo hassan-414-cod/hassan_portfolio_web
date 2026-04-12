@@ -72,6 +72,11 @@ export default function Portfolio() {
       url: "https://buy-now-six.vercel.app/"
     },
     {
+      title: "Logistics",
+      description: "Logistics and supply chain management platform",
+      url: "https://logistics-sand-kappa.vercel.app/"
+    },
+    {
       title: "Logistics Pakistan",
       description: "Supply chain and logistics management UI",
       url: "https://logisitcspakistan.vercel.app/"
