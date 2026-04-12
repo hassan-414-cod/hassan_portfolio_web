@@ -69,6 +69,11 @@ export default function Portfolio() {
       url: "https://logisitcspakistan.vercel.app/"
     },
     {
+      title: "Reel Score",
+      description: "Movie and entertainment scoring platform",
+      url: "https://reel-score.vercel.app/"
+    },
+    {
       title: "Digital Hub",
       description: "Digital services and agency frontend",
       url: "https://digital-hub-alpha.vercel.app/"
