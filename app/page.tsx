@@ -7,7 +7,6 @@ export default function Portfolio() {
   const [selectedProject, setSelectedProject] = useState<any>(null);
   const [showEmailBox, setShowEmailBox] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [showProfilePreview, setShowProfilePreview] = useState(false);
   const revealRefs = useRef<HTMLElement[]>([]);
 
   const handleCopyEmail = () => {
@@ -104,9 +103,6 @@ export default function Portfolio() {
         </ul>
         <div className="nav-action">
           <button className="btn-primary" onClick={() => scrollToSection('contact')}>Contact</button>
-          <div className="profile-trigger" onClick={() => setShowProfilePreview(true)} title="View Profile">
-            <img src="/hassanpicture.png" alt="Hassan Mahmud" />
-          </div>
         </div>
         <div className="hamburger" onClick={toggleMenu}>
           <i className={`fas ${isMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
@@ -276,27 +272,6 @@ export default function Portfolio() {
             </button>
           </div>
           {copied && <p style={{ color: '#10b981', marginTop: '1rem', fontSize: '0.9rem', animation: 'fadeInUp 0.3s forwards' }}>Email copied to clipboard!</p>}
-        </div>
-      </div>
-
-      {/* Profile Preview Modal */}
-      <div className={`modal-overlay ${showProfilePreview ? 'active' : ''}`} onClick={() => setShowProfilePreview(false)}>
-        <div className="modal-content" style={{ maxWidth: '350px', padding: '2rem', textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
-          <button className="modal-close" onClick={() => setShowProfilePreview(false)}>
-            <i className="fas fa-times"></i>
-          </button>
-          <div style={{ width: '100%', borderRadius: '16px', overflow: 'hidden', marginTop: '1rem', border: '1px solid var(--glass-border)' }}>
-            <img 
-              src="/hassanpicture.png" 
-              alt="Hassan Mahmud" 
-              style={{ 
-                width: '100%', 
-                height: 'auto', 
-                display: 'block',
-                objectFit: 'cover'
-              }} 
-            />
-          </div>
         </div>
       </div>
     </>
