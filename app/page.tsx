@@ -5,7 +5,15 @@ import { useState, useEffect, useRef } from 'react';
 export default function Portfolio() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<any>(null);
+  const [showEmailBox, setShowEmailBox] = useState(false);
+  const [copied, setCopied] = useState(false);
   const revealRefs = useRef<HTMLElement[]>([]);
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText('hassanmahmood.4242@gmail.com');
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -86,7 +94,7 @@ export default function Portfolio() {
       <nav className="navbar">
         <div className="logo">
           <div className="logo-circle"></div>
-          Hassan
+          HN-<span style={{ fontStyle: 'italic', fontWeight: 400 }}>Developers</span>
         </div>
         <ul className={`nav-center ${isMenuOpen ? 'active' : ''}`}>
           <li><a href="#home" className="nav-link" onClick={(e) => { e.preventDefault(); scrollToSection('home'); }}>Home</a></li>
@@ -108,11 +116,11 @@ export default function Portfolio() {
             <span className="hero-greeting-name">Hassan Mahmud</span>
           </div>
           <h2 className="hero-title">Web Developer</h2>
-          <p className="hero-bio">Building fast, responsive, and user-friendly web experiences with a focus on modern, premium design. Let&apos;s build something amazing together.</p>
+          <p className="hero-bio">Building fast, responsive, and user-friendly web experiences using cutting-edge AI tools and creative design solutions. Let&apos;s bring your ideas to life with modern, premium craftsmanship.</p>
           
           <div className="hero-socials">
             <span style={{ marginRight: '10px' }}>Find Me on</span>
-            <a href="mailto:hassanmahmood.4242@gmail.com" className="hero-social-icon"><i className="fas fa-envelope"></i></a>
+            <a href="#" onClick={(e) => { e.preventDefault(); setShowEmailBox(true); }} className="hero-social-icon"><i className="fas fa-envelope"></i></a>
             <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" className="hero-social-icon"><i className="fab fa-linkedin"></i></a>
             <a href="#" className="hero-social-icon"><i className="fab fa-github"></i></a>
           </div>
@@ -165,7 +173,7 @@ export default function Portfolio() {
           <h2 className="section-title">Get In Touch</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '1.2rem' }}>Interested in working together? Let&apos;s connect!</p>
           <div className="contact-links">
-            <a href="mailto:hassanmahmood.4242@gmail.com" className="contact-icon" title="Email">
+            <a href="#" onClick={(e) => { e.preventDefault(); setShowEmailBox(true); }} className="contact-icon" title="Email">
               <i className="fas fa-envelope"></i>
             </a>
             <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" className="contact-icon linkedin" title="LinkedIn">
@@ -177,7 +185,20 @@ export default function Portfolio() {
 
       {/* Footer */}
       <footer className="footer">
-        <p>&copy; 2025 Hassan Mahmud. Built with HTML/CSS/JS.</p>
+        <div className="footer-content">
+          <div className="footer-expertise">
+            <h3>My Expertise:</h3>
+            <ul className="expertise-list">
+              <li>Next.js</li>
+              <li>React</li>
+              <li>React Native</li>
+              <li>Firebase</li>
+              <li>Backend (middleware, validations)</li>
+              <li>Responsive designs</li>
+            </ul>
+          </div>
+        </div>
+        <p className="footer-copyright">&copy; 2025 Hassan Mahmud.</p>
       </footer>
 
       {/* Modal */}
@@ -212,6 +233,45 @@ export default function Portfolio() {
               </div>
             </>
           )}
+        </div>
+      </div>
+
+      {/* Email Modal */}
+      <div className={`modal-overlay ${showEmailBox ? 'active' : ''}`} onClick={() => setShowEmailBox(false)}>
+        <div className="modal-content" style={{ maxWidth: '400px', textAlign: 'center', padding: '2.5rem 2rem' }} onClick={(e) => e.stopPropagation()}>
+          <button className="modal-close" onClick={() => setShowEmailBox(false)}>
+            <i className="fas fa-times"></i>
+          </button>
+          <h3 style={{ marginBottom: '1.5rem', fontSize: '1.5rem', color: '#fff' }}>Contact Email</h3>
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between',
+            background: 'rgba(255,255,255,0.05)', 
+            padding: '1rem', 
+            borderRadius: '12px',
+            border: '1px solid var(--glass-border)',
+            gap: '10px'
+          }}>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.95rem', wordBreak: 'break-all', textAlign: 'left' }}>hassanmahmood.4242@gmail.com</span>
+            <button 
+              onClick={handleCopyEmail}
+              style={{ 
+                background: 'none', 
+                border: 'none', 
+                color: copied ? '#10b981' : 'var(--accent-primary)', 
+                cursor: 'pointer',
+                fontSize: '1.2rem',
+                transition: 'all 0.3s',
+                padding: '0.5rem',
+                flexShrink: 0
+              }}
+              title="Copy to clipboard"
+            >
+              <i className={copied ? "fas fa-check" : "fas fa-copy"}></i>
+            </button>
+          </div>
+          {copied && <p style={{ color: '#10b981', marginTop: '1rem', fontSize: '0.9rem', animation: 'fadeInUp 0.3s forwards' }}>Email copied to clipboard!</p>}
         </div>
       </div>
     </>
