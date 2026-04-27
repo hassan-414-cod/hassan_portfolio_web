@@ -25,8 +25,8 @@ html {
 
 body {
   font-family: 'Inter', 'Poppins', system-ui, -apple-system, sans-serif;
-  background: var(--bg-gradient);
-  background-attachment: fixed;
+  background: linear-gradient(rgba(5, 5, 5, 0.50), rgba(5, 5, 5, 0.57)), url('/Gemini_Generated_Image_9nvclg9nvclg9nvc.png') center/cover fixed no-repeat;
+  background-color: var(--bg-dark);
   color: var(--text-main);
   line-height: 1.6;
   overflow-x: hidden;
