@@ -2,9 +2,16 @@
 
 import { useState, useEffect, useRef } from 'react';
 
+interface Project {
+  title: string;
+  description: string;
+  url: string;
+  needsWhiteBg?: boolean;
+}
+
 export default function Portfolio() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<any>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [showEmailBox, setShowEmailBox] = useState(false);
   const [copied, setCopied] = useState(false);
   const revealRefs = useRef<HTMLElement[]>([]);
@@ -60,36 +67,48 @@ export default function Portfolio() {
     }
   };
 
-  const projects = [
+  const projects: Project[] = [
     {
       title: "Namkeen Flavor Forge",
       description: "Flavor exploration platform for snack lovers",
-      url: "https://namkeen-flavor-forge.vercel.app/"
+      url: "https://namkeen-flavor-forge.vercel.app/",
+      needsWhiteBg: true
     },
     {
       title: "Buy Now",
       description: "Modern e-commerce product showcase",
-      url: "https://buy-now-six.vercel.app/"
+      url: "https://buy-now-six.vercel.app/",
+      needsWhiteBg: true
     },
     {
       title: "Logistics",
       description: "Logistics and supply chain management platform",
-      url: "https://logistics-sand-kappa.vercel.app/"
+      url: "https://logistics-sand-kappa.vercel.app/",
+      needsWhiteBg: true
     },
     {
       title: "Logistics Pakistan",
       description: "Supply chain and logistics management UI",
-      url: "https://logisitcspakistan.vercel.app/"
+      url: "https://logisitcspakistan.vercel.app/",
+      needsWhiteBg: true
     },
     {
       title: "Reel Score",
       description: "Movie and entertainment scoring platform",
-      url: "https://reel-score.vercel.app/"
+      url: "https://reel-score.vercel.app/",
+      needsWhiteBg: true
     },
     {
       title: "Digital Hub",
       description: "Digital services and agency frontend",
-      url: "https://digital-hub-alpha.vercel.app/"
+      url: "https://digital-hub-alpha.vercel.app/",
+      needsWhiteBg: true
+    },
+    {
+      title: "AI Caption",
+      description: "AI-powered caption generation tool",
+      url: "https://ai-caption-five.vercel.app/",
+      needsWhiteBg: true
     }
   ];
 
@@ -154,8 +173,8 @@ export default function Portfolio() {
                 <iframe 
                   src={project.url} 
                   className="preview-iframe"
+                  style={{ backgroundColor: project.needsWhiteBg ? '#ffffff' : 'transparent' }}
                   loading="lazy"
-                  sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
                   title={`${project.title} Preview`}
                 ></iframe>
               </div>
@@ -216,13 +235,17 @@ export default function Portfolio() {
             <>
               <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: '#fff' }}>{selectedProject.title}</h2>
               <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', fontSize: '1.1rem' }}>{selectedProject.description}</p>
-              <div className="preview-box skeleton" style={{ height: '400px', marginBottom: '2rem' }}>
+              <div className="preview-box skeleton" style={{ height: '400px', marginBottom: '2rem', position: 'relative' }}>
+                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', color: 'var(--text-muted)' }}>
+                  Loading preview...
+                </div>
                 <iframe 
+                  key={selectedProject.url}
                   src={selectedProject.url} 
                   className="preview-iframe"
-                  style={{ opacity: 1, pointerEvents: 'auto' }}
-                  sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                  style={{ opacity: 1, pointerEvents: 'auto', border: 'none', width: '100%', height: '100%', position: 'relative', zIndex: 1, backgroundColor: selectedProject.needsWhiteBg ? '#ffffff' : 'transparent' }}
                   title={`${selectedProject.title} Full Preview`}
+                  allowFullScreen
                 ></iframe>
               </div>
               <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
