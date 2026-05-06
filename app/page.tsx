@@ -171,10 +171,12 @@ export default function Portfolio() {
             <div className="project-card reveal" ref={addToRefs} key={index} style={{ transitionDelay: `${index * 0.1}s` }}>
               <div className="preview-box skeleton">
                 <iframe 
-                  src={project.url} 
+                  src={project.url} allow="camera; microphone; display-capture; clipboard-write; clipboard-read" 
                   className="preview-iframe"
                   style={{ backgroundColor: project.needsWhiteBg ? '#ffffff' : 'transparent' }}
                   loading="lazy"
+                  referrerPolicy="no-referrer"
+                  sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
                   title={`${project.title} Preview`}
                 ></iframe>
               </div>
@@ -241,10 +243,12 @@ export default function Portfolio() {
                 </div>
                 <iframe 
                   key={selectedProject.url}
-                  src={selectedProject.url} 
+                  src={selectedProject.url} allow="camera; microphone; display-capture; clipboard-write; clipboard-read" 
                   className="preview-iframe"
                   style={{ opacity: 1, pointerEvents: 'auto', border: 'none', width: '100%', height: '100%', position: 'relative', zIndex: 1, backgroundColor: selectedProject.needsWhiteBg ? '#ffffff' : 'transparent' }}
                   title={`${selectedProject.title} Full Preview`}
+                  referrerPolicy="no-referrer"
+                  sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
                   allowFullScreen
                 ></iframe>
               </div>

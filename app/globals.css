@@ -82,16 +82,22 @@ ul {
 /* Glass Navbar */
 .navbar {
   position: fixed;
-  top: 0;
-  width: 100%;
-  background: rgba(5, 5, 5, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--glass-border);
+  top: 1.5rem;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 90%;
+  max-width: 1200px;
+  border-radius: 50px;
+  background: rgba(5, 5, 5, 0.4);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 5%;
+  padding: 1rem 2rem;
   z-index: 1000;
   animation: slideDown var(--transition-slow) forwards;
 }
@@ -395,7 +401,7 @@ ul {
   width: 100%;
   height: 100%;
   border: none;
-  pointer-events: none;
+  pointer-events: auto;
   opacity: 0.8;
   transition: opacity var(--transition-fast);
 }
@@ -674,13 +680,14 @@ ul {
     display: flex;
     flex-direction: column;
     position: absolute;
-    top: 100%;
+    top: calc(100% + 1rem);
     left: 0;
     width: 100%;
+    border-radius: 20px;
     background: rgba(5, 5, 5, 0.95);
     backdrop-filter: blur(15px);
     padding: 2rem 0;
-    border-bottom: 1px solid var(--glass-border);
+    border: 1px solid var(--glass-border);
     transform: translateY(-150%);
     opacity: 0;
     transition: all var(--transition-slow);
