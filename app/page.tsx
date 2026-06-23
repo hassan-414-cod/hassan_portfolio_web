@@ -109,6 +109,12 @@ export default function Portfolio() {
       description: "AI-powered caption generation tool",
       url: "https://ai-caption-five.vercel.app/",
       needsWhiteBg: true
+    },
+    {
+      title: "Anonymous Feedback",
+      description: "Secure and anonymous feedback collection platform",
+      url: "https://anonymousfeedback-kappa.vercel.app/",
+      needsWhiteBg: true
     }
   ];
 
