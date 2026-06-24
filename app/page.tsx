@@ -115,6 +115,12 @@ export default function Portfolio() {
       description: "Secure and anonymous feedback collection platform",
       url: "https://anonymousfeedback-kappa.vercel.app/",
       needsWhiteBg: true
+    },
+    {
+      title: "Coffee Crumb Forge",
+      description: "Modern coffee shop and bakery platform",
+      url: "https://coffee-crumb-forge.lovable.app/",
+      needsWhiteBg: true
     }
   ];
 
