@@ -1,0 +1,60 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import Navbar from '../../components/Navbar';
+import { categories } from '../../lib/categories';
+
+export default function Categories() {
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+
+  return (
+    <>
+      <Navbar />
+
+      <main className="work">
+        <div className="work-head">
+          <div>
+            <h1 className="work-title">Portfolio</h1>
+            <p className="work-meta">
+              {categories.length} categories &middot; web, marketing, videos and more
+            </p>
+          </div>
+
+          <div className="view-toggle">
+            <span className="view-label">View</span>
+            <button
+              type="button"
+              className={view === 'grid' ? 'active' : ''}
+              onClick={() => setView('grid')}
+            >
+              <span className="view-box"></span> Grid
+            </button>
+            <button
+              type="button"
+              className={view === 'list' ? 'active' : ''}
+              onClick={() => setView('list')}
+            >
+              <span className="view-box"></span> List
+            </button>
+          </div>
+        </div>
+
+        <div className={`work-items ${view}`}>
+          {categories.map((c, i) => (
+            <Link key={c.slug} href={`/${c.slug}`} className="work-item">
+              <div className="work-tile" style={{ background: c.bg, color: c.fg }}>
+                <span className="work-tile-name">{c.name}</span>
+              </div>
+              <p className="work-caption">
+                <span className="work-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="work-name">{c.name}</span>
+                <span className="work-desc">{c.description}</span>
+              </p>
+            </Link>
+          ))}
+        </div>
+      </main>
+    </>
+  );
+}

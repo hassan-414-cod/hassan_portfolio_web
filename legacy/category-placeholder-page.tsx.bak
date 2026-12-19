@@ -1,0 +1,49 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import Navbar from '../../components/Navbar';
+import { categories } from '../../lib/categories';
+
+// "web" has its own finished page (app/web). Every other category opens this placeholder.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return categories.filter((c) => c.slug !== 'web').map((c) => ({ category: c.slug }));
+}
+
+export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
+  const { category } = await params;
+  const c = categories.find((x) => x.slug === category);
+  if (!c) notFound();
+
+  return (
+    <>
+      <Navbar />
+
+      <main className="work">
+        <Link href="/categories" className="back-link">&larr; All categories</Link>
+
+        <div className="work-head">
+          <div>
+            <h1 className="work-title">{c.name}</h1>
+            <p className="work-meta">{c.description} &middot; projects coming soon</p>
+          </div>
+        </div>
+
+        {/* Dummy placeholders: replace with real projects later */}
+        <div className="work-items grid">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div key={n} className="work-item">
+              <div className="work-tile" style={{ background: c.bg, color: c.fg, opacity: 0.35 }}>
+                <span className="work-tile-name">Project {String(n).padStart(2, '0')}</span>
+              </div>
+              <p className="work-caption">
+                <span className="work-num">{String(n).padStart(2, '0')}</span>
+                <span className="work-name">Coming soon</span>
+              </p>
+            </div>
+          ))}
+        </div>
+      </main>
+    </>
+  );
+}

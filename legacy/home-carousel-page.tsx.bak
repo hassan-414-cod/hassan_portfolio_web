@@ -1,0 +1,104 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import Navbar from '../components/Navbar';
+import { categories } from '../lib/categories';
+
+const n = categories.length;
+
+// Position of card i relative to the centered card, wrapping around: ... -2 -1 0 1 2 ...
+function offsetOf(i: number, index: number) {
+  let d = (i - index + n) % n;
+  if (d > n / 2) d -= n;
+  return d;
+}
+
+export default function Home() {
+  const [index, setIndex] = useState(0);
+  const prevOffsets = useRef<number[]>(categories.map((_, i) => offsetOf(i, 0)));
+
+  const prev = () => setIndex((i) => (i - 1 + n) % n);
+  const next = () => setIndex((i) => (i + 1) % n);
+
+  // Arrow keys move the carousel
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') setIndex((i) => (i - 1 + n) % n);
+      if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % n);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const offsets = categories.map((_, i) => offsetOf(i, index));
+  useEffect(() => {
+    prevOffsets.current = offsets;
+  });
+
+  return (
+    <div className="theme-dark">
+      <Navbar />
+
+      <main className="carousel-page">
+        <p className="carousel-intro">Hassan Mahmud &middot; choose a category</p>
+
+        <div className="carousel-stage">
+          {categories.map((c, i) => {
+            const o = offsets[i];
+            const abs = Math.abs(o);
+            // A card wrapping from one end to the other should jump, not fly across the screen
+            const jumped = Math.abs(o - prevOffsets.current[i]) > 2;
+            return (
+              <Link
+                key={c.slug}
+                href={`/${c.slug}`}
+                className="carousel-card"
+                style={
+                  {
+                    '--o': o,
+                    '--r': `${o * -3}deg`,
+                    '--s': abs === 0 ? 1 : abs === 1 ? 1.06 : 1.08,
+                    zIndex: 10 - abs,
+                    transition: jumped ? 'none' : undefined,
+                  } as React.CSSProperties
+                }
+                aria-label={`Open ${c.name}`}
+              >
+                <div className="carousel-media" style={{ background: c.bg, color: c.fg }}>
+                  <span>{c.name}</span>
+                </div>
+                <div className="carousel-foot">
+                  <span className="carousel-name">{c.name}</span>
+                  <span className="carousel-tags">
+                    {c.tags.map((t) => (
+                      <span key={t} className="carousel-tag">{t}</span>
+                    ))}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="carousel-controls">
+          <button type="button" className="pill-btn" onClick={prev}>Prev</button>
+          <div className="carousel-dashes">
+            {categories.map((c, i) => (
+              <button
+                key={c.slug}
+                type="button"
+                className={i === index ? 'active' : ''}
+                onClick={() => setIndex(i)}
+                aria-label={`Show ${c.name}`}
+              />
+            ))}
+          </div>
+          <button type="button" className="pill-btn" onClick={next}>Next</button>
+        </div>
+
+        <Link href="/categories" className="carousel-all">View all categories</Link>
+      </main>
+    </div>
+  );
+}
