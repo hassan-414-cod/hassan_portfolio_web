@@ -46,6 +46,9 @@ export interface SiteContent {
   };
   home: {
     heroImage: string;
+    heroZoom: number;        // 100 to 300 (percent): how much the hero picture is zoomed in
+    heroX: number;           // 0 to 100: which part of the picture stays in view, left to right
+    heroY: number;           // 0 to 100: top to bottom
     heroTitle: string;       // line breaks are kept; the orange full stop is added for you
     heroSub: string;
     brandsTitle: string;
@@ -87,6 +90,11 @@ function str(v: unknown, max: number): string {
 function imageUrl(v: unknown): string {
   const s = str(v, 600);
   return /^(\/|https:\/\/)[^\s"'()<>\\]*$/.test(s) ? s : '';
+}
+
+function num(v: unknown, min: number, max: number, fallback: number): number {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
 }
 
 function linkUrl(v: unknown): string {
@@ -177,6 +185,9 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
     },
     home: {
       heroImage: imageUrl(home.heroImage),
+      heroZoom: num(home.heroZoom, 100, 300, fallback.home.heroZoom),
+      heroX: num(home.heroX, 0, 100, fallback.home.heroX),
+      heroY: num(home.heroY, 0, 100, fallback.home.heroY),
       heroTitle: str(home.heroTitle, 120) || fallback.home.heroTitle,
       heroSub: str(home.heroSub, 240),
       brandsTitle: str(home.brandsTitle, 80) || fallback.home.brandsTitle,

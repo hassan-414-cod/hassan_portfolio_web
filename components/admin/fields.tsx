@@ -63,6 +63,93 @@ export async function uploadImage(file: File): Promise<string> {
   return json.url as string;
 }
 
+/* Live preview with zoom and position sliders. It uses the same rules as the home page hero,
+   so what you see here is how the picture is framed on the site. You can also drag the picture. */
+export function FrameField({
+  image,
+  zoom,
+  x,
+  y,
+  onChange,
+  defaults,
+}: {
+  image: string;
+  zoom: number;
+  x: number;
+  y: number;
+  onChange: (v: { zoom: number; x: number; y: number }) => void;
+  defaults: { zoom: number; x: number; y: number };
+}) {
+  const frame = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+  const s = zoom / 100;
+
+  function down(e: React.PointerEvent<HTMLDivElement>) {
+    if (s <= 1) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { px: e.clientX, py: e.clientY, x, y };
+  }
+  function move(e: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    const box = frame.current?.getBoundingClientRect();
+    if (!d || !box || s <= 1) return;
+    // dragging the picture right shows more of its left side
+    onChange({
+      zoom,
+      x: clamp(d.x - ((e.clientX - d.px) / box.width / (s - 1)) * 100),
+      y: clamp(d.y - ((e.clientY - d.py) / box.height / (s - 1)) * 100),
+    });
+  }
+  function up() {
+    drag.current = null;
+  }
+
+  if (!image) return null;
+
+  return (
+    <div className="admin-field">
+      <span>Zoom and position</span>
+      <div
+        ref={frame}
+        className={`admin-frame${s > 1 ? ' movable' : ''}`}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={image}
+          alt=""
+          draggable={false}
+          style={{ transform: `scale(${s})`, transformOrigin: `${x}% ${y}%`, objectPosition: `${x}% ${y}%` }}
+        />
+        <div className="admin-frame-fade" />
+      </div>
+      <div className="admin-sliders">
+        <label>
+          <span>Zoom <b>{zoom}%</b></span>
+          <input type="range" min={100} max={300} step={1} value={zoom} onChange={(e) => onChange({ zoom: Number(e.target.value), x, y })} />
+        </label>
+        <label>
+          <span>Left ↔ Right <b>{x}</b></span>
+          <input type="range" min={0} max={100} step={1} value={x} disabled={s <= 1} onChange={(e) => onChange({ zoom, x: Number(e.target.value), y })} />
+        </label>
+        <label>
+          <span>Up ↕ Down <b>{y}</b></span>
+          <input type="range" min={0} max={100} step={1} value={y} disabled={s <= 1} onChange={(e) => onChange({ zoom, x, y: Number(e.target.value) })} />
+        </label>
+        <button type="button" className="admin-btn ghost" onClick={() => onChange(defaults)}>Reset</button>
+      </div>
+      <small>
+        The whole picture is always shown. Zoom in to enlarge it, then move it with the sliders or by dragging the preview.
+        On phones the picture fills a taller box, so Left ↔ Right decides which part stays in view.
+      </small>
+    </div>
+  );
+}
+
 export function ImageField({
   label,
   hint,

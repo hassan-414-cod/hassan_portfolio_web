@@ -10,7 +10,7 @@ import {
   type GalleryItem,
   type SiteContent,
 } from '../../lib/content';
-import { Field, ImageField } from './fields';
+import { Field, FrameField, ImageField } from './fields';
 
 type Tab = 'home' | 'me' | 'brands' | 'tags' | 'settings';
 type Status = { kind: 'ok' | 'error' | 'busy'; text: string } | null;
@@ -170,9 +170,17 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
             <h2>Home page</h2>
             <ImageField
               label="Hero picture (top of the home page)"
-              hint="Wide pictures work best (about 2000 × 720). Keep the subject on the right; the headline sits on the left."
+              hint="The whole picture is shown at the top of the home page. A wide picture (16:9 or wider) with you on the right works best; the headline sits on the left."
               value={data.home.heroImage}
-              onChange={(v) => edit((d) => { d.home.heroImage = v; })}
+              onChange={(v) => edit((d) => { d.home.heroImage = v; d.home.heroZoom = 100; d.home.heroX = 78; d.home.heroY = 50; })}
+            />
+            <FrameField
+              image={data.home.heroImage}
+              zoom={data.home.heroZoom}
+              x={data.home.heroX}
+              y={data.home.heroY}
+              defaults={{ zoom: 100, x: 78, y: 50 }}
+              onChange={(v) => edit((d) => { d.home.heroZoom = v.zoom; d.home.heroX = v.x; d.home.heroY = v.y; })}
             />
             <Field
               label="Headline"

@@ -13,7 +13,10 @@ export const defaultContent: SiteContent = {
       'Hassan Mahmud builds brands and digital products: design, technology and production together to help businesses grow.',
   },
   home: {
-    heroImage: '/hero.webp',
+    heroImage: '/hero-room.webp',
+    heroZoom: 100,
+    heroX: 78,
+    heroY: 50,
     heroTitle: 'I build brands\nand digital products',
     heroSub: 'I bring design, technology and production\ntogether to help businesses grow.',
     brandsTitle: "Brands I've worked with",

@@ -445,3 +445,59 @@
     margin-left: 0;
   }
 }
+
+/* ---------- Hero zoom and position ---------- */
+.admin-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 720px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #050c1d;
+  touch-action: none;
+  user-select: none;
+}
+.admin-frame.movable {
+  cursor: grab;
+}
+.admin-frame.movable:active {
+  cursor: grabbing;
+}
+.admin-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.admin-frame-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(7, 13, 27, 0) 82%, #070d1b 100%);
+}
+.admin-sliders {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 720px;
+  margin-top: 0.8rem;
+}
+.admin-sliders label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.admin-sliders label span {
+  display: flex;
+  justify-content: space-between;
+}
+.admin-sliders input[type="range"] {
+  width: 100%;
+  accent-color: #f26a21;
+}
+.admin-sliders input[type="range"]:disabled {
+  opacity: 0.4;
+}
+.admin-sliders .admin-btn {
+  justify-self: start;
+}
