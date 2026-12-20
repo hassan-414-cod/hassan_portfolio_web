@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { put, get } from '@vercel/blob';
@@ -25,13 +26,22 @@ export function storageMode(): StorageMode {
   return 'local';
 }
 
+/** Tag cleared on every save, so edits show up straight away. */
+export const CONTENT_TAG = 'site-content';
+
+async function readBlob(): Promise<string | null> {
+  const res = await get(BLOB_CONTENT_PATH, { access: 'public', useCache: false });
+  if (!res) return null;
+  return await new Response(res.stream).text();
+}
+
+// Blob reads are limited on the free plan, so the saved content is remembered by the site for up to an hour
+// and forgotten immediately whenever you save in /admin. A visit then costs no Blob read.
+const readBlobCached = unstable_cache(readBlob, ['site-content-raw'], { tags: [CONTENT_TAG], revalidate: 3600 });
+
 async function readRaw(): Promise<string | null> {
   const mode = storageMode();
-  if (mode === 'blob') {
-    const res = await get(BLOB_CONTENT_PATH, { access: 'public', useCache: false });
-    if (!res) return null;
-    return await new Response(res.stream).text();
-  }
+  if (mode === 'blob') return readBlobCached();
   if (mode === 'local') {
     try {
       return await fs.readFile(CONTENT_FILE, 'utf8');

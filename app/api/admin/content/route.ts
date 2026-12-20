@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { isAdmin, sameOrigin } from '../../../../lib/auth';
 import { sanitizeContent } from '../../../../lib/content';
 import { defaultContent } from '../../../../lib/default-content';
-import { saveContent } from '../../../../lib/storage';
+import { CONTENT_TAG, saveContent } from '../../../../lib/storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +28,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: e?.message || 'Could not save.' }, { status: 500 });
   }
 
+  revalidateTag(CONTENT_TAG);
   revalidatePath('/', 'layout');
   return NextResponse.json({ ok: true, content: clean });
 }
