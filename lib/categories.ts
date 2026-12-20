@@ -1,7 +1,7 @@
-// Types of work. These fill the category dropdown on the home page.
+// Types of work. These are the filter tabs next to "Brands I've worked with" on the home page.
 // To add one, add a line here, then tag brands with its slug in data/brands.ts.
 
-export type CategorySlug = 'web' | 'marketing' | 'video' | 'design' | 'tools';
+export type CategorySlug = 'branding' | 'development' | 'production' | 'growth';
 
 export interface Category {
   slug: CategorySlug;
@@ -9,11 +9,10 @@ export interface Category {
 }
 
 export const categories: Category[] = [
-  { slug: 'web', name: 'Web' },
-  { slug: 'marketing', name: 'Marketing' },
-  { slug: 'video', name: 'Video' },
-  { slug: 'design', name: 'Design' },
-  { slug: 'tools', name: 'Tools' },
+  { slug: 'branding', name: 'Branding' },
+  { slug: 'development', name: 'Development' },
+  { slug: 'production', name: 'Production' },
+  { slug: 'growth', name: 'Growth' },
 ];
 
 export const categoryName = (slug: CategorySlug) =>

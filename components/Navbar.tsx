@@ -2,8 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { ArrowUpRight, Monogram } from './Icons';
 
-/* Shared top bar for every page. Simple and flat, and not fixed: it scrolls away with the page. */
+const EMAIL = 'hassanmahmood.4242@gmail.com';
+
+/* Shared top bar for every page. Flat, and not fixed: it scrolls away with the page. */
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const close = () => setIsMenuOpen(false);
@@ -11,20 +14,31 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <Link href="/" className="logo" onClick={close}>
-        <div className="logo-circle"></div>
-        Hassan Mahmud
+        <Monogram />
+        <span>Hassan Mahmud</span>
       </Link>
       <ul className={`nav-center ${isMenuOpen ? 'active' : ''}`}>
-        <li><Link href="/" className="nav-link" onClick={close}>Home</Link></li>
+        <li><Link href="/#work" className="nav-link" onClick={close}>Work</Link></li>
+        <li><Link href="/#services" className="nav-link" onClick={close}>Services</Link></li>
         <li><Link href="/about" className="nav-link" onClick={close}>About</Link></li>
-        <li><Link href="/#contact" className="nav-link" onClick={close}>Contact</Link></li>
+        <li className="mobile-only">
+          <a href={`mailto:${EMAIL}`} className="nav-link" onClick={close}>Get in touch</a>
+        </li>
       </ul>
       <div className="nav-action">
-        <Link href="/#contact" className="btn-primary">Contact</Link>
+        <a href={`mailto:${EMAIL}`} className="btn-outline">
+          Get in touch <ArrowUpRight size={15} />
+        </a>
       </div>
-      <div className="hamburger" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+      <button
+        type="button"
+        className="hamburger"
+        aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={isMenuOpen}
+        onClick={() => setIsMenuOpen(!isMenuOpen)}
+      >
         <i className={`fas ${isMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
-      </div>
+      </button>
     </nav>
   );
 }
