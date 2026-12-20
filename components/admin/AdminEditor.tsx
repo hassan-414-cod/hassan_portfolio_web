@@ -15,13 +15,21 @@ import { Field, FrameField, ImageField } from './fields';
 type Tab = 'home' | 'me' | 'brands' | 'tags' | 'settings';
 type Status = { kind: 'ok' | 'error' | 'busy'; text: string } | null;
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'home', label: 'Home page' },
-  { id: 'me', label: 'Me page' },
-  { id: 'brands', label: 'Brands' },
-  { id: 'tags', label: 'Tags' },
-  { id: 'settings', label: 'Site settings' },
+const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'home', label: 'Home page', icon: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10' },
+  { id: 'me', label: 'Me page', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
+  { id: 'brands', label: 'Brands', icon: 'M3 7h18v13H3zM8 7V4h8v3' },
+  { id: 'tags', label: 'Tags', icon: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01' },
+  { id: 'settings', label: 'Site settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z' },
 ];
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+}
 
 function move<T>(list: T[], from: number, to: number) {
   if (to < 0 || to >= list.length) return;
@@ -36,6 +44,7 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
   const [tab, setTab] = useState<Tab>('home');
   const [sel, setSel] = useState(0);
   const [status, setStatus] = useState<Status>(null);
+  const [menu, setMenu] = useState(false); // phone: is the side menu open
 
   const dirty = JSON.stringify(data) !== JSON.stringify(saved);
 
@@ -124,44 +133,75 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
   }
 
   return (
-    <div className="admin-app">
-      <header className="admin-top">
-        <div className="admin-top-inner">
-          <strong className="admin-title">Admin</strong>
-          <nav className="admin-tabs" aria-label="Sections">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-                {t.label}
-              </button>
-            ))}
-          </nav>
-          <div className="admin-actions">
-            {status && <span className={`admin-status ${status.kind}`} role="status">{status.text}</span>}
-            {!status && dirty && <span className="admin-status">Unsaved changes</span>}
-            <a className="admin-btn ghost" href="/" target="_blank" rel="noopener noreferrer">View site ↗</a>
-            <button type="button" className="admin-btn primary" onClick={save} disabled={!dirty || status?.kind === 'busy'}>
-              Save changes
-            </button>
-            {locked && <button type="button" className="admin-btn ghost" onClick={logout}>Log out</button>}
+    <div className={`admin-app${menu ? ' menu-open' : ''}`}>
+      <aside className="admin-side" aria-label="Admin menu">
+        <div className="admin-brand">
+          <span className="admin-logo">HM</span>
+          <div>
+            <strong>Hassan Mahmud</strong>
+            <small>Site admin</small>
           </div>
         </div>
-        {!locked && (
-          <p className="admin-banner" role="note">
-            This admin is open: anyone who has this address can edit the site. To lock it, set an ADMIN_PASSWORD setting (see .env.example).
-          </p>
-        )}
-        {mode === 'none' && (
-          <p className="admin-banner" role="alert">
-            Saving is not turned on for the live site yet: connect a Vercel Blob store to this project and redeploy. Until then,
-            edits cannot be saved or uploaded here.
-          </p>
-        )}
-        {mode === 'local' && (
-          <p className="admin-banner info">
-            You are editing on your own computer. These edits are saved here only; to change the live site, use /admin on the live site.
-          </p>
-        )}
-      </header>
+
+        <nav className="admin-nav" aria-label="Sections">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={tab === t.id ? 'on' : ''}
+              aria-current={tab === t.id ? 'page' : undefined}
+              onClick={() => { setTab(t.id); setMenu(false); }}
+            >
+              <Icon d={t.icon} />
+              <span>{t.label}</span>
+              {t.id === 'brands' && <em>{data.brands.length}</em>}
+              {t.id === 'tags' && <em>{data.categories.length}</em>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="admin-side-foot">
+          {status ? (
+            <p className={`admin-status ${status.kind}`} role="status">{status.text}</p>
+          ) : (
+            <p className="admin-status">{dirty ? 'You have unsaved changes' : 'All changes saved'}</p>
+          )}
+          <button type="button" className="admin-btn primary wide" onClick={save} disabled={!dirty || status?.kind === 'busy'}>
+            Save changes
+          </button>
+          <a className="admin-btn ghost wide" href="/" target="_blank" rel="noopener noreferrer">View site ↗</a>
+          {locked && <button type="button" className="admin-btn ghost wide" onClick={logout}>Log out</button>}
+        </div>
+      </aside>
+
+      <button type="button" className="admin-scrim" aria-label="Close menu" onClick={() => setMenu(false)} />
+
+      <div className="admin-content">
+        {/* phones only: a small strip to open the side menu and save */}
+        <div className="admin-mobilebar">
+          <button type="button" className="admin-btn ghost" onClick={() => setMenu(true)} aria-label="Open menu">☰ Menu</button>
+          <strong>{TABS.find((t) => t.id === tab)?.label}</strong>
+          <button type="button" className="admin-btn primary" onClick={save} disabled={!dirty || status?.kind === 'busy'}>Save</button>
+        </div>
+
+        <div className="admin-banners">
+          {!locked && (
+            <p className="admin-banner" role="note">
+              This admin is open: anyone who has this address can edit the site. To lock it, set an ADMIN_PASSWORD setting (see .env.example).
+            </p>
+          )}
+          {mode === 'none' && (
+            <p className="admin-banner" role="alert">
+              Saving is not turned on for the live site yet: connect a Vercel Blob store to this project and redeploy. Until then,
+              edits cannot be saved or uploaded here.
+            </p>
+          )}
+          {mode === 'local' && (
+            <p className="admin-banner info">
+              You are editing on your own computer. These edits are saved here only; to change the live site, use /admin on the live site.
+            </p>
+          )}
+        </div>
 
       <main className="admin-main">
         {/* ---------------- HOME ---------------- */}
@@ -518,6 +558,7 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
           </section>
         )}
       </main>
+      </div>
     </div>
   );
 }
