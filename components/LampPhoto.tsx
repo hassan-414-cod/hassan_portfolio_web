@@ -18,7 +18,7 @@ const PIVOT_X = 49.73; // % of the width where the cord is fixed
   When the bulb moves sideways by d, the shadow therefore moves by  d * (1 - 1180 / 580) = -1.03 * d  (the other way).
   d = 150 * sin(angle), so the shadow moves  -155 * sin(angle)  px, which is  -13.8 * sin(angle)  % of the width.
 */
-const SHADOW_SHIFT = 13.8;
+const SHADOW_SHIFT = 9; // calculated value is 13.8; it is shown at about two thirds so the slide stays gentle and unobtrusive
 const SHADOW_TOP = 82.74; // the shadow picture covers the bottom part of the photo, from y = 1160 of 1402
 
 const SPRITE = { left: 39.75, width: 20.32, height: 14.12, originX: 49.1 }; // lamp picture position, in % of the photo
