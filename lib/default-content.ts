@@ -35,6 +35,7 @@ export const defaultContent: SiteContent = {
     photo: '/me-bw.webp',
     photoColor: '/me-color.webp',
     photoLamp: '/me-lamp.webp',
+    photoShadow: '/me-shadow.webp',
   },
   categories: [
     { slug: 'branding', name: 'Branding' },

@@ -11,17 +11,29 @@ import { useEffect, useRef } from 'react';
 */
 
 const PIVOT_X = 49.73; // % of the width where the cord is fixed
+/*
+  Floor shadow, worked out from the geometry. The bulb hangs about 150 px (of the 1122 px wide picture) below the cord and
+  sits about 1180 px above the floor; the part of the body that casts the shadow is about 600 px above the floor.
+  A point 600 px up is projected onto the floor from the bulb, so it lands at  bulb + (point - bulb) * 1180 / (1180 - 600).
+  When the bulb moves sideways by d, the shadow therefore moves by  d * (1 - 1180 / 580) = -1.03 * d  (the other way).
+  d = 150 * sin(angle), so the shadow moves  -155 * sin(angle)  px, which is  -13.8 * sin(angle)  % of the width.
+*/
+const SHADOW_SHIFT = 13.8;
+const SHADOW_TOP = 82.74; // the shadow picture covers the bottom part of the photo, from y = 1160 of 1402
+
 const SPRITE = { left: 39.75, width: 20.32, height: 14.12, originX: 49.1 }; // lamp picture position, in % of the photo
 
 export default function LampPhoto({
   bw,
   color,
   lamp,
+  shadow,
   alt,
 }: {
   bw: string;
   color: string;
   lamp: string;
+  shadow: string;
   alt: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -34,6 +46,7 @@ export default function LampPhoto({
       // phi: which way the light points, in degrees. 0 = straight down, positive = to the right
       el.style.setProperty('--phi', `${phi.toFixed(2)}deg`);
       el.style.setProperty('--dir', `${(180 - phi).toFixed(2)}deg`);
+      el.style.setProperty('--shx', `${(-SHADOW_SHIFT * Math.sin((phi * Math.PI) / 180)).toFixed(3)}%`);
     };
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -99,6 +112,13 @@ export default function LampPhoto({
           <div className="lp-shaft" />
         </div>
       </div>
+      {shadow && (
+        <>
+          {/* one picture, two halves: the shadow on top (it moves), the shoes and chair legs below (they stay and cover the shadow) */}
+          <div className="lp-shadow" aria-hidden style={{ top: `${SHADOW_TOP}%`, backgroundImage: `url(${shadow})` }} />
+          <div className="lp-front" aria-hidden style={{ top: `${SHADOW_TOP}%`, backgroundImage: `url(${shadow})` }} />
+        </>
+      )}
       {lamp && (
         <img
           className="lp-lamp"

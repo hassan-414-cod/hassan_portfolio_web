@@ -1359,6 +1359,29 @@ ul {
   pointer-events: none;
 }
 
+/* the shadow on the floor slides the opposite way to the lamp */
+.lp-shadow,
+.lp-front {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 17.26%;
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lp-shadow {
+  background-position: 0 0;
+  transform: translateX(var(--shx, 0%));
+  will-change: transform;
+}
+
+.lp-front {
+  background-position: 0 100%;
+}
+
 /* the lamp hangs from its cord and swings with the light */
 .lp-lamp {
   position: absolute;

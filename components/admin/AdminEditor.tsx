@@ -397,6 +397,12 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
               value={data.about.photoLamp}
               onChange={(v) => edit((d) => { d.about.photoLamp = v; })}
             />
+            <ImageField
+              label="Floor shadow (optional)"
+              hint="A special sheet: the floor shadow (black with transparency) in its top half, and the shoes and chair legs that must stay still in its bottom half. It slides against the lamp's swing. Press Remove if you use your own photos."
+              value={data.about.photoShadow}
+              onChange={(v) => edit((d) => { d.about.photoShadow = v; })}
+            />
             <Field
               label="Small label above the name"
               value={data.about.label}

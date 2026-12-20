@@ -37,7 +37,7 @@ export default async function About() {
 
         {about.photo && about.photoColor ? (
           <section className="about-photo lamp" aria-label="Photo">
-            <LampPhoto bw={about.photo} color={about.photoColor} lamp={about.photoLamp} alt={`Portrait of ${about.title.replace(/\s+/g, ' ')}`} />
+            <LampPhoto bw={about.photo} color={about.photoColor} lamp={about.photoLamp} shadow={about.photoShadow} alt={`Portrait of ${about.title.replace(/\s+/g, ' ')}`} />
           </section>
         ) : (
           <section

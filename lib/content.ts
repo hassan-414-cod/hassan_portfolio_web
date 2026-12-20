@@ -64,6 +64,7 @@ export interface SiteContent {
     photo: string;       // black and white photo, shown by default
     photoColor: string;  // colour photo, revealed where the lamp's light falls (optional)
     photoLamp: string;   // picture of the swinging lamp with a transparent background (optional)
+    photoShadow: string; // the floor shadow as a separate picture (black with transparency), moves against the lamp (optional)
   };
   categories: Category[];
   brands: Brand[];
@@ -98,8 +99,11 @@ function imageUrl(v: unknown): string {
 // Once saved again the keys exist, so an empty photo (removed on purpose) stays empty.
 function aboutPhotos(about: any, fb: SiteContent['about']) {
   const legacy = about.photoColor === undefined && about.photoLamp === undefined && !imageUrl(about.photo);
-  if (legacy) return { photo: fb.photo, photoColor: fb.photoColor, photoLamp: fb.photoLamp };
-  return { photo: imageUrl(about.photo), photoColor: imageUrl(about.photoColor), photoLamp: imageUrl(about.photoLamp) };
+  if (legacy) return { photo: fb.photo, photoColor: fb.photoColor, photoLamp: fb.photoLamp, photoShadow: fb.photoShadow };
+  const lamp = imageUrl(about.photoLamp);
+  // saved before the shadow existed: it belongs to the default photos only
+  const shadow = about.photoShadow === undefined ? (lamp === fb.photoLamp ? fb.photoShadow : '') : imageUrl(about.photoShadow);
+  return { photo: imageUrl(about.photo), photoColor: imageUrl(about.photoColor), photoLamp: lamp, photoShadow: shadow };
 }
 
 function num(v: unknown, min: number, max: number, fallback: number): number {
