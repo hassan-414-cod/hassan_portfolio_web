@@ -2,17 +2,21 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Monogram } from './Icons';
 
 const EMAIL = 'hassanmahmood.4242@gmail.com';
 
-/* Shared top bar for every page. Flat, and not fixed: it scrolls away with the page. */
-export default function Navbar() {
+/* Shared top bar for every page. Flat, and not fixed: it scrolls away with the page.
+   `lined` adds the thin line under it (used on the Me page). */
+export default function Navbar({ lined = false }: { lined?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
   const close = () => setIsMenuOpen(false);
+  const onMe = pathname === '/about';
 
   return (
-    <nav className="navbar">
+    <nav className={`navbar ${lined ? 'lined' : ''}`}>
       <Link href="/" className="logo" onClick={close}>
         <Monogram />
         <span>Hassan Mahmud</span>
@@ -20,7 +24,11 @@ export default function Navbar() {
       <ul className={`nav-center ${isMenuOpen ? 'active' : ''}`}>
         <li><Link href="/#work" className="nav-link" onClick={close}>Work</Link></li>
         <li><Link href="/#services" className="nav-link" onClick={close}>Services</Link></li>
-        <li><Link href="/about" className="nav-link" onClick={close}>About</Link></li>
+        <li>
+          <Link href="/about" className={`nav-link ${onMe ? 'current' : ''}`} aria-current={onMe ? 'page' : undefined} onClick={close}>
+            Me
+          </Link>
+        </li>
         <li className="mobile-only">
           <a href={`mailto:${EMAIL}`} className="nav-link" onClick={close}>Get in touch</a>
         </li>
