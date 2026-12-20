@@ -61,7 +61,9 @@ export interface SiteContent {
     role: string;
     paragraphs: string[];
     linkLabel: string;
-    photo: string;
+    photo: string;       // black and white photo, shown by default
+    photoColor: string;  // colour photo, revealed where the lamp's light falls (optional)
+    photoLamp: string;   // picture of the swinging lamp with a transparent background (optional)
   };
   categories: Category[];
   brands: Brand[];
@@ -90,6 +92,14 @@ function str(v: unknown, max: number): string {
 function imageUrl(v: unknown): string {
   const s = str(v, 600);
   return /^(\/|https:\/\/)[^\s"'()<>\\]*$/.test(s) ? s : '';
+}
+
+// Content saved before the lamp photos existed has no colour/lamp keys and an empty photo: it gets the new defaults.
+// Once saved again the keys exist, so an empty photo (removed on purpose) stays empty.
+function aboutPhotos(about: any, fb: SiteContent['about']) {
+  const legacy = about.photoColor === undefined && about.photoLamp === undefined && !imageUrl(about.photo);
+  if (legacy) return { photo: fb.photo, photoColor: fb.photoColor, photoLamp: fb.photoLamp };
+  return { photo: imageUrl(about.photo), photoColor: imageUrl(about.photoColor), photoLamp: imageUrl(about.photoLamp) };
 }
 
 function num(v: unknown, min: number, max: number, fallback: number): number {
@@ -200,7 +210,7 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
       role: str(about.role, 120),
       paragraphs,
       linkLabel: str(about.linkLabel, 40),
-      photo: imageUrl(about.photo),
+      ...aboutPhotos(about, fallback.about),
     },
     categories,
     brands,

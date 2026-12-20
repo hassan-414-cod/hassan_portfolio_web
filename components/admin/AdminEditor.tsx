@@ -380,10 +380,22 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
           <section className="admin-panel">
             <h2>Me page</h2>
             <ImageField
-              label="Your photo"
+              label="Your photo (black and white, shown by default)"
               hint="Shown in the rounded panel on the right. A portrait (4:5) fits best."
               value={data.about.photo}
               onChange={(v) => edit((d) => { d.about.photo = v; })}
+            />
+            <ImageField
+              label="Colour version of the photo (optional)"
+              hint="Same photo, same size and pose, in colour. It shows through wherever the swinging lamp's light falls. Leave empty for a plain photo."
+              value={data.about.photoColor}
+              onChange={(v) => edit((d) => { d.about.photoColor = v; })}
+            />
+            <ImageField
+              label="Swinging lamp (optional)"
+              hint="A picture of the lamp with a transparent background, hung from the top edge. It only works with the lamp pictures that come with the site; if you use your own photos, press Remove."
+              value={data.about.photoLamp}
+              onChange={(v) => edit((d) => { d.about.photoLamp = v; })}
             />
             <Field
               label="Small label above the name"

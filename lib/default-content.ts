@@ -32,7 +32,9 @@ export const defaultContent: SiteContent = {
       'I also build the tools behind the scenes, from online stores to custom dashboards that help teams manage their work.',
     ],
     linkLabel: 'View my work',
-    photo: '',
+    photo: '/me-bw.webp',
+    photoColor: '/me-color.webp',
+    photoLamp: '/me-lamp.webp',
   },
   categories: [
     { slug: 'branding', name: 'Branding' },

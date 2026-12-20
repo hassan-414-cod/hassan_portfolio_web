@@ -1283,6 +1283,65 @@ ul {
   overflow: hidden;
 }
 
+/* Photo with the swinging lamp: grey picture, colour shows where the light falls */
+.about-photo.lamp {
+  aspect-ratio: 1122 / 1402;
+  position: relative;
+  background: #0a0a0a;
+}
+
+.lp {
+  position: absolute;
+  inset: 0;
+  --phi: 0deg;
+  --dir: 180deg;
+}
+
+.lp-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* the light fades out the further it is from the lamp */
+.lp-fade {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse 95% 95% at var(--pivot) 0%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 95% at var(--pivot) 0%, #000 58%, transparent 100%);
+}
+
+/* the cone of light: points the way the lamp points */
+.lp-cone,
+.lp-shaft {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: conic-gradient(from calc(var(--dir) - 26deg) at var(--pivot) 0%, transparent 0deg, #000 10deg, #000 42deg, transparent 52deg, transparent 360deg);
+  mask-image: conic-gradient(from calc(var(--dir) - 26deg) at var(--pivot) 0%, transparent 0deg, #000 10deg, #000 42deg, transparent 52deg, transparent 360deg);
+}
+
+/* a faint warm glow along the beam */
+.lp-shaft {
+  background: radial-gradient(ellipse 70% 85% at var(--pivot) 0%, rgba(255, 178, 96, 0.3), rgba(255, 178, 96, 0) 75%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* the lamp hangs from its cord and swings with the light */
+.lp-lamp {
+  position: absolute;
+  top: 0;
+  transform: rotate(calc(var(--phi) * -1));
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+}
+
 @media (max-width: 900px) {
   .about {
     grid-template-columns: 1fr;
@@ -1290,6 +1349,13 @@ ul {
 
   .about-photo {
     aspect-ratio: 4 / 3;
+  }
+
+  .about-photo.lamp {
+    aspect-ratio: 1122 / 1402;
+    width: 100%;
+    max-width: 460px;
+    margin-inline: auto;
   }
 }
 

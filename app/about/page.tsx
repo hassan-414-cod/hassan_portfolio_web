@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SiteNav from '../../components/SiteNav';
 import Lines from '../../components/Lines';
+import LampPhoto from '../../components/LampPhoto';
 import { ArrowUpRight } from '../../components/Icons';
 import { getContent } from '../../lib/storage';
 
@@ -34,11 +35,17 @@ export default async function About() {
           )}
         </section>
 
-        <section
-          className="about-photo"
-          aria-label="Photo"
-          style={about.photo ? { background: `center / cover no-repeat url(${about.photo})` } : undefined}
-        ></section>
+        {about.photo && about.photoColor ? (
+          <section className="about-photo lamp" aria-label="Photo">
+            <LampPhoto bw={about.photo} color={about.photoColor} lamp={about.photoLamp} alt={`Portrait of ${about.title.replace(/\s+/g, ' ')}`} />
+          </section>
+        ) : (
+          <section
+            className="about-photo"
+            aria-label="Photo"
+            style={about.photo ? { background: `center / cover no-repeat url(${about.photo})` } : undefined}
+          ></section>
+        )}
       </main>
     </div>
   );
