@@ -1,10 +1,15 @@
 import type {Metadata} from 'next';
 import './globals.css'; // Global styles
+import { getContent } from '../lib/storage';
 
-export const metadata: Metadata = {
-  title: 'Hassan Mahmud',
-  description: 'Hassan Mahmud builds brands and digital products: design, technology and production together to help businesses grow.',
-};
+// The browser tab title and search description come from the saved content (edit them in /admin).
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent();
+  return {
+    title: { default: site.metaTitle, template: `%s - ${site.name}` },
+    description: site.metaDescription,
+  };
+}
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (

@@ -670,7 +670,7 @@ ul {
   /* Hero photo: public/hero.webp. Pinned to the right so the face stays in view on narrow screens. */
   background:
     linear-gradient(to bottom, rgba(7, 13, 27, 0) 82%, var(--bg-dark) 100%),
-    url('/hero.webp') 78% center / cover no-repeat,
+    var(--hero-image, url('/hero.webp')) 78% center / cover no-repeat,
     #050c1d;
 }
 
@@ -680,7 +680,7 @@ ul {
     min-height: 640px;
     background:
       linear-gradient(to top, rgba(7, 13, 27, 0.96) 0, rgba(7, 13, 27, 0.7) 38%, rgba(7, 13, 27, 0) 62%),
-      url('/hero.webp') 80% top / auto 100% no-repeat,
+      var(--hero-image, url('/hero.webp')) 80% top / auto 100% no-repeat,
       #050c1d;
   }
 }
@@ -1036,6 +1036,16 @@ ul {
 .tile:nth-child(4n + 1),
 .tile:nth-child(4n + 4) {
   grid-column: span 16;
+}
+
+.tile-link {
+  display: block;
+  cursor: pointer;
+  transition: filter var(--transition-fast);
+}
+
+.tile-link:hover {
+  filter: brightness(1.1);
 }
 
 .tile::after {

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from './Icons';
-import type { GalleryItem } from '../data/brands';
+import type { GalleryItem } from '../lib/content';
 
 /* The big picture on a brand page, with the 01 / 04 arrows. Each slide is one gallery item. */
 export default function BrandHero({ slides, label }: { slides: GalleryItem[]; label: string }) {

@@ -1,0 +1,197 @@
+// The shape of everything you can edit from /admin, and the checks every save goes through.
+// The admin and the website both use these types, so they always agree.
+
+export interface Category {
+  slug: string;
+  name: string;
+}
+
+export type GalleryType = 'campaign' | 'video' | 'photography';
+
+export const galleryTypes: { slug: GalleryType; name: string }[] = [
+  { slug: 'campaign', name: 'Campaign' },
+  { slug: 'video', name: 'Video' },
+  { slug: 'photography', name: 'Photography' },
+];
+
+export interface GalleryItem {
+  title: string;
+  type: GalleryType;
+  cover: string;      // placeholder color used when there is no picture
+  image: string;      // picture (uploaded from the admin)
+  duration: string;   // shown on video tiles, e.g. 01:24
+  link: string;       // optional: opens when the tile is clicked (a video or article link)
+}
+
+export interface Brand {
+  slug: string;       // the address of its page: /brands/<slug>
+  name: string;
+  discipline: string; // the grey line under the name on the home card
+  categories: string[]; // tags: slugs of the categories below
+  cover: string;      // placeholder color used when there is no picture
+  image: string;      // cover picture for the home card
+  tagline: string;
+  summary: string;
+  client: string;
+  scope: string;
+  gallery: GalleryItem[];
+}
+
+export interface SiteContent {
+  site: {
+    name: string;            // shown top left on every page
+    email: string;           // "Get in touch" and "Let's talk" open an email to this address
+    metaTitle: string;       // browser tab title and search result title
+    metaDescription: string; // search result description
+  };
+  home: {
+    heroImage: string;
+    heroTitle: string;       // line breaks are kept; the orange full stop is added for you
+    heroSub: string;
+    brandsTitle: string;
+    ctaTitle: string;
+    ctaLabel: string;
+  };
+  about: {
+    label: string;
+    title: string;           // line breaks are kept; the orange full stop is added for you
+    role: string;
+    paragraphs: string[];
+    linkLabel: string;
+    photo: string;
+  };
+  categories: Category[];
+  brands: Brand[];
+}
+
+export const DEFAULT_COVER = 'linear-gradient(135deg, #2b3f66, #0d1830)';
+
+// ---------- checks ----------
+
+const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20 };
+
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}
+
+function str(v: unknown, max: number): string {
+  return typeof v === 'string' ? v.replace(/\r\n/g, '\n').trim().slice(0, max) : '';
+}
+
+// A picture address must be a path on this site or an https link, with no characters that could break out of a CSS url().
+function imageUrl(v: unknown): string {
+  const s = str(v, 600);
+  return /^(\/|https:\/\/)[^\s"'()<>\\]*$/.test(s) ? s : '';
+}
+
+function linkUrl(v: unknown): string {
+  const s = str(v, 600);
+  return /^https?:\/\/[^\s"'<>\\]+$/.test(s) ? s : '';
+}
+
+function email(v: unknown, fallback: string): string {
+  const s = str(v, 200);
+  return /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(s) ? s : fallback;
+}
+
+function cover(v: unknown): string {
+  const s = str(v, 200);
+  return /^linear-gradient\([#0-9a-zA-Z(),.%\s-]*\)$/.test(s) ? s : DEFAULT_COVER;
+}
+
+/** Cleans anything sent to the server into valid content. Throws a readable message when something is wrong. */
+export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteContent {
+  if (!raw || typeof raw !== 'object') throw new Error('Nothing to save.');
+  const r = raw as Record<string, any>;
+  const site = r.site ?? {};
+  const home = r.home ?? {};
+  const about = r.about ?? {};
+
+  // categories (tags)
+  if (!Array.isArray(r.categories)) throw new Error('Tags are missing.');
+  if (r.categories.length > LIMITS.categories) throw new Error(`Use at most ${LIMITS.categories} tags.`);
+  const seenCat = new Set<string>();
+  const categories: Category[] = r.categories.map((c: any) => {
+    const name = str(c?.name, 40);
+    if (!name) throw new Error('Every tag needs a name.');
+    const slug = slugify(str(c?.slug, 60) || name);
+    if (!slug) throw new Error(`The tag "${name}" needs letters or numbers in its name.`);
+    if (seenCat.has(slug)) throw new Error(`Two tags are called "${name}". Give each tag its own name.`);
+    seenCat.add(slug);
+    return { slug, name };
+  });
+
+  // brands
+  if (!Array.isArray(r.brands)) throw new Error('Brands are missing.');
+  if (r.brands.length > LIMITS.brands) throw new Error(`Use at most ${LIMITS.brands} brands.`);
+  const seenBrand = new Set<string>();
+  const brands: Brand[] = r.brands.map((b: any) => {
+    const name = str(b?.name, 80);
+    if (!name) throw new Error('Every brand needs a name.');
+    const slug = slugify(str(b?.slug, 60) || name);
+    if (!slug) throw new Error(`The brand "${name}" needs letters or numbers in its name.`);
+    if (seenBrand.has(slug)) throw new Error(`Two brands use the page address "${slug}". Change one of the addresses.`);
+    seenBrand.add(slug);
+
+    const gallery: GalleryItem[] = (Array.isArray(b?.gallery) ? b.gallery : []).slice(0, LIMITS.gallery).map((g: any) => ({
+      title: str(g?.title, 80) || 'Untitled',
+      type: galleryTypes.some((t) => t.slug === g?.type) ? (g.type as GalleryType) : 'campaign',
+      cover: cover(g?.cover),
+      image: imageUrl(g?.image),
+      duration: str(g?.duration, 12),
+      link: linkUrl(g?.link),
+    }));
+    if (Array.isArray(b?.gallery) && b.gallery.length > LIMITS.gallery) throw new Error(`"${name}" has more than ${LIMITS.gallery} gallery items.`);
+
+    return {
+      slug,
+      name,
+      discipline: str(b?.discipline, 80),
+      categories: (Array.isArray(b?.categories) ? b.categories : []).filter((c: unknown) => typeof c === 'string' && seenCat.has(c)),
+      cover: cover(b?.cover),
+      image: imageUrl(b?.image),
+      tagline: str(b?.tagline, 120),
+      summary: str(b?.summary, 600),
+      client: str(b?.client, 80),
+      scope: str(b?.scope, 120),
+      gallery,
+    };
+  });
+
+  const paragraphs = (Array.isArray(about.paragraphs) ? about.paragraphs : [])
+    .slice(0, LIMITS.paragraphs)
+    .map((p: unknown) => str(p, 1200))
+    .filter(Boolean);
+
+  return {
+    site: {
+      name: str(site.name, 60) || fallback.site.name,
+      email: email(site.email, fallback.site.email),
+      metaTitle: str(site.metaTitle, 80) || fallback.site.metaTitle,
+      metaDescription: str(site.metaDescription, 300),
+    },
+    home: {
+      heroImage: imageUrl(home.heroImage),
+      heroTitle: str(home.heroTitle, 120) || fallback.home.heroTitle,
+      heroSub: str(home.heroSub, 240),
+      brandsTitle: str(home.brandsTitle, 80) || fallback.home.brandsTitle,
+      ctaTitle: str(home.ctaTitle, 80),
+      ctaLabel: str(home.ctaLabel, 40),
+    },
+    about: {
+      label: str(about.label, 60),
+      title: str(about.title, 80) || fallback.about.title,
+      role: str(about.role, 120),
+      paragraphs,
+      linkLabel: str(about.linkLabel, 40),
+      photo: imageUrl(about.photo),
+    },
+    categories,
+    brands,
+  };
+}

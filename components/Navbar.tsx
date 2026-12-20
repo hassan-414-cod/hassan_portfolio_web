@@ -5,11 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Monogram } from './Icons';
 
-const EMAIL = 'hassanmahmood.4242@gmail.com';
-
 /* Shared top bar for every page. Flat, and not fixed: it scrolls away with the page.
    `lined` adds the thin line under it (used on the Me page). */
-export default function Navbar({ lined = false }: { lined?: boolean }) {
+export default function Navbar({ name, email, lined = false }: { name: string; email: string; lined?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setIsMenuOpen(false);
@@ -19,7 +17,7 @@ export default function Navbar({ lined = false }: { lined?: boolean }) {
     <nav className={`navbar ${lined ? 'lined' : ''}`}>
       <Link href="/" className="logo" onClick={close}>
         <Monogram />
-        <span>Hassan Mahmud</span>
+        <span>{name}</span>
       </Link>
       <ul className={`nav-center ${isMenuOpen ? 'active' : ''}`}>
         <li><Link href="/#work" className="nav-link" onClick={close}>Work</Link></li>
@@ -30,11 +28,11 @@ export default function Navbar({ lined = false }: { lined?: boolean }) {
           </Link>
         </li>
         <li className="mobile-only">
-          <a href={`mailto:${EMAIL}`} className="nav-link" onClick={close}>Get in touch</a>
+          <a href={`mailto:${email}`} className="nav-link" onClick={close}>Get in touch</a>
         </li>
       </ul>
       <div className="nav-action">
-        <a href={`mailto:${EMAIL}`} className="btn-outline">
+        <a href={`mailto:${email}`} className="btn-outline">
           Get in touch <ArrowUpRight size={15} />
         </a>
       </div>

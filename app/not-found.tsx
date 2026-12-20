@@ -1,14 +1,16 @@
 import Link from 'next/link';
-import Navbar from '../components/Navbar';
+import SiteNav from '../components/SiteNav';
+
+export const dynamic = 'force-dynamic'; // the top bar always shows the latest name and email
 
 export default function NotFound() {
   return (
     <div className="page-shell">
-      <Navbar />
+      <SiteNav />
       <main className="brand-page">
-        <Link href="/" className="back-link">&larr; Back home</Link>
-        <h1 className="brands-title">Page not found</h1>
-        <p className="brands-meta">This page doesn&apos;t exist</p>
+        <Link href="/#work" className="back-link">&larr; Back home</Link>
+        <h1 className="brand-name">Page not found</h1>
+        <p className="brand-tagline">This page doesn&apos;t exist</p>
       </main>
     </div>
   );

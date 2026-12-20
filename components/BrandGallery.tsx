@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { galleryTypes, type GalleryItem, type GalleryType } from '../data/brands';
+import { galleryTypes, type GalleryItem, type GalleryType } from '../lib/content';
 
 type Filter = 'all' | GalleryType;
 
@@ -31,23 +31,31 @@ export default function BrandGallery({ items }: { items: GalleryItem[] }) {
       </div>
 
       <div className="gallery-grid">
-        {shown.map((g) => (
-          <figure
-            key={g.title}
-            className="tile"
-            style={{ background: g.image ? `center / cover no-repeat url(${g.image})` : g.cover }}
-          >
-            {g.type === 'video' && (
-              <span className="tile-play" aria-hidden>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-              </span>
-            )}
-            <figcaption className="tile-cap">
-              <span>{g.title}</span>
-              {g.duration && <span className="tile-time">{g.duration}</span>}
-            </figcaption>
-          </figure>
-        ))}
+        {shown.map((g, i) => {
+          const inner = (
+            <>
+              {g.type === 'video' && (
+                <span className="tile-play" aria-hidden>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                </span>
+              )}
+              <figcaption className="tile-cap">
+                <span>{g.title}</span>
+                {g.duration && <span className="tile-time">{g.duration}</span>}
+              </figcaption>
+            </>
+          );
+          const style = { background: g.image ? `center / cover no-repeat url(${g.image})` : g.cover };
+          return g.link ? (
+            <a key={i} className="tile tile-link" style={style} href={g.link} target="_blank" rel="noopener noreferrer">
+              {inner}
+            </a>
+          ) : (
+            <figure key={i} className="tile" style={style}>
+              {inner}
+            </figure>
+          );
+        })}
       </div>
     </section>
   );

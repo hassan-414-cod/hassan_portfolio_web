@@ -1,41 +1,44 @@
 import Link from 'next/link';
-import Navbar from '../../components/Navbar';
+import SiteNav from '../../components/SiteNav';
+import Lines from '../../components/Lines';
 import { ArrowUpRight } from '../../components/Icons';
+import { getContent } from '../../lib/storage';
 
-export const metadata = { title: 'Me - Hassan Mahmud' };
+export const dynamic = 'force-dynamic'; // always shows what was last saved in /admin
 
-export default function About() {
+export const metadata = { title: 'Me' };
+
+export default async function About() {
+  const { about } = await getContent();
+
   return (
     <div className="page-shell">
-      <Navbar lined />
+      <SiteNav lined />
 
       <main className="about">
-        {/* LEFT: who I am (edit the words here) */}
         <section className="about-text" aria-label="About me">
-          <p className="about-label">Lahore, Pakistan</p>
+          {about.label && <p className="about-label">{about.label}</p>}
           <h1 className="about-title">
-            Hassan
-            <br />
-            Mahmud<span className="dot">.</span>
+            <Lines text={about.title} dot />
           </h1>
-          <p className="about-role">Creative developer &amp; brand designer</p>
+          {about.role && <p className="about-role">{about.role}</p>}
 
-          <p>
-            I help businesses build a brand from the ground up. I design visual identities, develop websites
-            and produce content for campaigns.
-          </p>
-          <p>
-            I also build the tools behind the scenes, from online stores to custom dashboards that help teams
-            manage their work.
-          </p>
+          {about.paragraphs.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
 
-          <Link href="/#work" className="about-link">
-            View my work <ArrowUpRight size={20} />
-          </Link>
+          {about.linkLabel && (
+            <Link href="/#work" className="about-link">
+              {about.linkLabel} <ArrowUpRight size={20} />
+            </Link>
+          )}
         </section>
 
-        {/* RIGHT: reserved for your photo (add it here later) */}
-        <section className="about-photo" aria-label="Photo of Hassan"></section>
+        <section
+          className="about-photo"
+          aria-label="Photo"
+          style={about.photo ? { background: `center / cover no-repeat url(${about.photo})` } : undefined}
+        ></section>
       </main>
     </div>
   );
