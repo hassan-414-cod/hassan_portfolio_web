@@ -1317,10 +1317,10 @@ ul {
   position: absolute;
   left: -150%;
   width: 400%;
-  top: 13.2%;
+  top: 11.5%;
   height: 300%;
   overflow: hidden;
-  transform-origin: 49.93% -4.4%;
+  transform-origin: 49.93% -3.833%;
   transform: rotate(calc(var(--phi) * -1));
   pointer-events: none;
 }
@@ -1328,7 +1328,7 @@ ul {
 .lp-clip-in {
   position: absolute;
   left: 37.5%;
-  top: -4.4%;
+  top: -3.833%;
   width: 25%;
   height: 33.3333%;
   transform-origin: 49.73% 0;
@@ -1363,7 +1363,7 @@ ul {
 .lp-lamp {
   position: absolute;
   top: 0;
-  transform: rotate(calc(var(--phi) * -1));
+  transform: rotate(calc(var(--phi) * -1)) scale(0.87); /* 0.87 = the lamp drawn a little smaller; its cord stays fixed at the top */
   will-change: transform;
   pointer-events: none;
   user-select: none;
