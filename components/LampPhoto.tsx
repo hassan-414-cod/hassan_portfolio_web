@@ -42,7 +42,7 @@ export default function LampPhoto({
     }
 
     const AMPLITUDE = 17; // how far it swings each way
-    const PERIOD = 6500; // ms for one full swing there and back
+    const PERIOD = 5900; // ms for one full swing there and back
     let raf = 0;
     let phi = 0;
     let aim: number | null = null; // set while the mouse is over the photo
@@ -88,12 +88,17 @@ export default function LampPhoto({
   return (
     <div className="lp" ref={ref} style={{ ['--pivot' as string]: `${PIVOT_X}%` }}>
       <img className="lp-layer" src={bw} alt={alt} />
-      <div className="lp-fade">
-        <div className="lp-cone">
-          <img className="lp-layer" src={color} alt="" aria-hidden />
+      {/* the light only exists below the lamp's cover: a clip edge that swings with the lamp */}
+      <div className="lp-clip" aria-hidden>
+        <div className="lp-clip-in">
+          <div className="lp-fade">
+            <div className="lp-cone">
+              <img className="lp-layer" src={color} alt="" aria-hidden />
+            </div>
+          </div>
+          <div className="lp-shaft" />
         </div>
       </div>
-      <div className="lp-shaft" aria-hidden />
       {lamp && (
         <img
           className="lp-lamp"

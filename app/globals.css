@@ -1308,6 +1308,33 @@ ul {
   -webkit-user-drag: none;
 }
 
+/*
+  Light is only cast below the lamp's cover. .lp-clip is a box whose top edge sits at the rim of the lamp and swings
+  with it; .lp-clip-in turns the opposite way, so the pictures inside stay upright but are cut along that edge.
+  (Both pivot on the cord: x = 49.73% of the photo, y = 0.)
+*/
+.lp-clip {
+  position: absolute;
+  left: -150%;
+  width: 400%;
+  top: 13.2%;
+  height: 300%;
+  overflow: hidden;
+  transform-origin: 49.93% -4.4%;
+  transform: rotate(calc(var(--phi) * -1));
+  pointer-events: none;
+}
+
+.lp-clip-in {
+  position: absolute;
+  left: 37.5%;
+  top: -4.4%;
+  width: 25%;
+  height: 33.3333%;
+  transform-origin: 49.73% 0;
+  transform: rotate(var(--phi));
+}
+
 /* the light fades out the further it is from the lamp */
 .lp-fade {
   position: absolute;
@@ -1321,8 +1348,8 @@ ul {
 .lp-shaft {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: conic-gradient(from calc(var(--dir) - 26deg) at var(--pivot) 0%, transparent 0deg, #000 10deg, #000 42deg, transparent 52deg, transparent 360deg);
-  mask-image: conic-gradient(from calc(var(--dir) - 26deg) at var(--pivot) 0%, transparent 0deg, #000 10deg, #000 42deg, transparent 52deg, transparent 360deg);
+  -webkit-mask-image: conic-gradient(from calc(var(--dir) - 23deg) at var(--pivot) 0%, transparent 0deg, #000 9deg, #000 37deg, transparent 46deg, transparent 360deg);
+  mask-image: conic-gradient(from calc(var(--dir) - 23deg) at var(--pivot) 0%, transparent 0deg, #000 9deg, #000 37deg, transparent 46deg, transparent 360deg);
 }
 
 /* a faint warm glow along the beam */
