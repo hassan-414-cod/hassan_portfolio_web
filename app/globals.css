@@ -667,11 +667,22 @@ ul {
   align-items: flex-end;
   min-height: clamp(430px, 36vw, 560px);
   padding: 7rem var(--gutter) clamp(2rem, 5vw, 4.2rem);
-  /* Placeholder sky. Swap for a real picture: background: center / cover url('/hero.jpg'); */
+  /* Hero photo: public/hero.webp. Pinned to the right so the face stays in view on narrow screens. */
   background:
-    linear-gradient(to bottom, rgba(7, 13, 27, 0) 70%, var(--bg-dark) 100%),
-    radial-gradient(ellipse 60% 55% at 60% 8%, rgba(236, 150, 112, 0.42), transparent 70%),
-    linear-gradient(180deg, #213a68 0%, #1a2c52 45%, #0c1630 100%);
+    linear-gradient(to bottom, rgba(7, 13, 27, 0) 82%, var(--bg-dark) 100%),
+    url('/hero.webp') 78% center / cover no-repeat,
+    #050c1d;
+}
+
+/* Phones: taller hero and a darker fade so the headline sits below the face */
+@media (max-width: 640px) {
+  .home-hero {
+    min-height: 640px;
+    background:
+      linear-gradient(to top, rgba(7, 13, 27, 0.96) 0, rgba(7, 13, 27, 0.7) 38%, rgba(7, 13, 27, 0) 62%),
+      url('/hero.webp') 80% top / auto 100% no-repeat,
+      #050c1d;
+  }
 }
 
 .home-hero .navbar {
