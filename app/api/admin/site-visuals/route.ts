@@ -117,8 +117,8 @@ async function importImage(rawUrl: string, timeoutMs = 12000): Promise<string> {
 
 // Two free screenshot services are tried in turn, so one being busy or out of free requests does not stop the feature.
 async function viaThum(target: string): Promise<string> {
-  // width 1440 and a 900 px tall crop; waits 6 s so pictures that fade in are visible
-  return importImage(`https://image.thum.io/get/width/1440/crop/900/wait/6/noanimate/${target}`, 50000);
+  // exactly 1440 x 900 (the same 8:5 shape as the home cards, so the top of the page, nav bar included, is never trimmed); waits 6 s so pictures that fade in are visible
+  return importImage(`https://image.thum.io/get/width/1440/viewportWidth/1440/crop/900/wait/6/noanimate/${target}`, 50000);
 }
 
 async function viaMicrolink(target: string): Promise<string> {

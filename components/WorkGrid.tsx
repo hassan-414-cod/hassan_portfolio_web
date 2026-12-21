@@ -1,9 +1,54 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from './Icons';
-import type { Brand, Category } from '../lib/content';
+import { cardSlides, type Brand, type Category } from '../lib/content';
+
+/* The picture on a brand card. With several cover pictures they fade through one after another;
+   each card starts at a slightly different moment so the whole grid does not flip at once. */
+function CardMedia({ brand }: { brand: Brand }) {
+  const slides = cardSlides(brand);
+  const [at, setAt] = useState(0);
+
+  useEffect(() => {
+    if (slides.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const offset = [...brand.slug].reduce((n, c) => n + c.charCodeAt(0), 0) % 1800;
+    const start = setTimeout(() => {
+      timer = setInterval(() => setAt((n) => n + 1), 3800);
+    }, offset);
+    return () => {
+      clearTimeout(start);
+      if (timer) clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slides.length, brand.slug]);
+
+  if (slides.length === 0) return <div className="work-media" style={{ background: brand.cover }} />;
+  if (slides.length === 1) {
+    return <div className="work-media" style={{ background: `center / cover no-repeat url(${slides[0]})` }} />;
+  }
+  const current = at % slides.length;
+  return (
+    <div className="work-media work-slides">
+      {slides.map((src, i) => (
+        <div
+          key={src}
+          className={`work-slide${i === current ? ' on' : ''}`}
+          style={{ backgroundImage: `url(${src})` }}
+          aria-hidden
+        />
+      ))}
+      <div className="work-dots" aria-hidden>
+        {slides.map((src, i) => (
+          <i key={src} className={i === current ? 'on' : undefined} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /* "Brands I've worked with": heading, filter tabs and the grid of brand cards. */
 export default function WorkGrid({ title, brands, categories }: { title: string; brands: Brand[]; categories: Category[] }) {
@@ -39,10 +84,7 @@ export default function WorkGrid({ title, brands, categories }: { title: string;
         <div className="work-grid">
           {shown.map((b) => (
             <Link key={b.slug} href={`/brands/${b.slug}`} className="work-card">
-              <div
-                className="work-media"
-                style={{ background: b.image ? `center / cover no-repeat url(${b.image})` : b.cover }}
-              />
+              <CardMedia brand={b} />
               <div className="work-foot">
                 <div>
                   <h3 className="work-name">{b.name}</h3>

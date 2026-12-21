@@ -601,6 +601,8 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
                   key={brand.slug + sel}
                   website={brand.website || ''}
                   cover={brand.image}
+                  covers={brand.covers || []}
+                  onCovers={(list) => edit((d) => { d.brands[sel].covers = list; })}
                   onWebsite={(v) => edit((d) => { d.brands[sel].website = v; })}
                   onCover={(url) => edit((d) => { d.brands[sel].image = url; })}
                   onAddToGallery={(url, title) =>

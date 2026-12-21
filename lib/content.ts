@@ -34,6 +34,7 @@ export interface Brand {
   summary: string;
   client: string;
   scope: string;
+  covers?: string[];  // extra cover pictures: with "image" they fade through as a slideshow on the home card
   website?: string;   // the brand's own website (used by the admin to fetch preview pictures; shown as a link)
   gallery: GalleryItem[];
 }
@@ -84,7 +85,12 @@ export const DEFAULT_COVER = 'linear-gradient(135deg, #2b3f66, #0d1830)';
 
 // ---------- checks ----------
 
-const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20, journey: 20 };
+const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20, journey: 20, covers: 8 };
+
+/** The pictures a brand card cycles through: its cover first, then the extra covers (no repeats). */
+export function cardSlides(b: Pick<Brand, 'image' | 'covers'>): string[] {
+  return [b.image, ...(b.covers || [])].filter((u, i, all) => !!u && all.indexOf(u) === i);
+}
 
 export function slugify(input: string): string {
   return input
@@ -191,6 +197,7 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
       summary: str(b?.summary, 600),
       client: str(b?.client, 80),
       scope: str(b?.scope, 120),
+      covers: (Array.isArray(b?.covers) ? b.covers : []).slice(0, LIMITS.covers).map(imageUrl).filter(Boolean),
       website: linkUrl(b?.website),
       gallery,
     };

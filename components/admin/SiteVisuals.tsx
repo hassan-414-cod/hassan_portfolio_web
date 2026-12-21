@@ -32,14 +32,18 @@ function validUrl(v: string): boolean {
 export default function SiteVisuals({
   website,
   cover,
+  covers,
   onWebsite,
   onCover,
+  onCovers,
   onAddToGallery,
 }: {
   website: string;
   cover: string;
+  covers: string[];
   onWebsite: (v: string) => void;
   onCover: (url: string) => void;
+  onCovers: (urls: string[]) => void;
   onAddToGallery: (url: string, title: string) => void;
 }) {
   const [shot, setShot] = useState(''); // stored screenshot
@@ -48,11 +52,14 @@ export default function SiteVisuals({
   const [importing, setImporting] = useState('');
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
-  const lastFetched = useRef('');
+  const lastFetched = useRef(website.trim()); // a link that was already saved is not fetched again just by opening the brand
   const autoCover = useRef(''); // the cover this tool put there, so it may be replaced by the next link
   const run = useRef(0);
   const coverNow = useRef(cover);
   coverNow.current = cover;
+  const coversNow = useRef(covers);
+  coversNow.current = covers;
+  const saved = useRef<Record<string, string>>({}); // picture on the web -> its copy in this site's storage
 
   async function fetchAll(url: string) {
     const id = ++run.current;
@@ -71,6 +78,7 @@ export default function SiteVisuals({
       .then((r) => {
         if (id !== run.current) return;
         setShot(r.url);
+        saved.current[r.url] = r.url;
         // use it as the card picture when there is none yet, or when the last one also came from a link
         if (!coverNow.current || coverNow.current === autoCover.current) {
           autoCover.current = r.url;
@@ -93,12 +101,24 @@ export default function SiteVisuals({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [website]);
 
-  async function use(kind: 'cover' | 'gallery', remote: string, label: string) {
+  async function use(kind: 'cover' | 'gallery' | 'slide', remote: string, label: string) {
     setError('');
     setImporting(remote + kind);
     try {
-      const url = remote === shot ? remote : (await call({ action: 'import', url: remote })).url;
-      if (kind === 'cover') {
+      let url = saved.current[remote] || (remote === shot ? remote : '');
+      if (kind === 'slide' && url && coversNow.current.includes(url)) {
+        // already in the slideshow: this click takes it out again
+        onCovers(coversNow.current.filter((u) => u !== url));
+        setNote('Removed from the slideshow.');
+        return;
+      }
+      if (!url) url = (await call({ action: 'import', url: remote })).url;
+      saved.current[remote] = url;
+      if (kind === 'slide') {
+        if (coversNow.current.length >= 8) throw new Error('The slideshow can hold up to 8 pictures.');
+        onCovers([...coversNow.current, url]);
+        setNote('Added to the slideshow. The home card fades through the cover and these pictures.');
+      } else if (kind === 'cover') {
         autoCover.current = '';
         onCover(url);
         setNote('Cover picture changed.');
@@ -117,6 +137,11 @@ export default function SiteVisuals({
   if (shot) options.push({ src: shot, label: 'Page screenshot' });
   if (scan?.og) options.push({ src: scan.og, label: 'Social image' });
   (scan?.images || []).forEach((src, i) => options.push({ src, label: `Picture ${i + 1}` }));
+
+  const inShow = (src: string) => {
+    const u = saved.current[src] || (src === shot ? src : '');
+    return !!u && covers.includes(u);
+  };
 
   return (
     <div className="admin-field">
@@ -149,6 +174,26 @@ export default function SiteVisuals({
       {note && !error && <p className="admin-note">{note}</p>}
       {scan?.title && <small>Found: {scan.title}</small>}
 
+      {covers.length > 0 && (
+        <div className="admin-show">
+          <b>Home card slideshow</b>
+          <div className="admin-show-row">
+            {[cover, ...covers].filter((u, i, all) => !!u && all.indexOf(u) === i).map((u, i) => (
+              <div key={u} className="admin-show-item">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={u} alt="" />
+                {i === 0 ? (
+                  <em>Cover</em>
+                ) : (
+                  <button type="button" aria-label="Remove from slideshow" onClick={() => onCovers(covers.filter((x) => x !== u))}>×</button>
+                )}
+              </div>
+            ))}
+          </div>
+          <small>The card shows the cover first, then fades through these. Remove one with ×.</small>
+        </div>
+      )}
+
       {options.length > 0 && (
         <div className="admin-visuals">
           {options.map((o) => (
@@ -159,6 +204,9 @@ export default function SiteVisuals({
               <div className="admin-row">
                 <button type="button" className="admin-btn" disabled={importing !== ''} onClick={() => use('cover', o.src, o.label)}>
                   {importing === o.src + 'cover' ? 'Saving…' : 'Use as cover'}
+                </button>
+                <button type="button" className={`admin-btn ghost${inShow(o.src) ? ' on' : ''}`} disabled={importing !== ''} onClick={() => use('slide', o.src, o.label)}>
+                  {importing === o.src + 'slide' ? 'Saving…' : inShow(o.src) ? '✓ In slideshow' : '+ Slideshow'}
                 </button>
                 <button type="button" className="admin-btn ghost" disabled={importing !== ''} onClick={() => use('gallery', o.src, scan?.title || o.label)}>
                   {importing === o.src + 'gallery' ? 'Saving…' : '+ Gallery'}

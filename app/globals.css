@@ -849,6 +849,49 @@ ul {
   transition: transform 0.5s ease, filter 0.5s ease;
 }
 
+.work-slides {
+  position: relative;
+  background: #0b1220;
+}
+
+.work-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.work-slide.on {
+  opacity: 1;
+}
+
+.work-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.6rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.work-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  transition: background 0.4s ease, transform 0.4s ease;
+}
+
+.work-dots i.on {
+  background: #fff;
+  transform: scale(1.25);
+}
+
 .work-card:hover .work-media {
   transform: translateY(-3px);
   filter: brightness(1.08);

@@ -817,6 +817,55 @@
   gap: 0.4rem;
   flex-wrap: wrap;
 }
+.admin-visual .admin-btn.on {
+  background: rgba(242, 106, 33, 0.18);
+  border-color: var(--orange, #f26a21);
+  color: #fff;
+}
+.admin-show {
+  margin-top: 0.9rem;
+  padding: 0.7rem;
+  background: rgba(10, 18, 36, 0.7);
+  border: 1px solid rgba(242, 106, 33, 0.35);
+  border-radius: 10px;
+}
+.admin-show-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.admin-show-item {
+  position: relative;
+  width: 112px;
+}
+.admin-show-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+}
+.admin-show-item em,
+.admin-show-item button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: rgba(7, 13, 27, 0.85);
+  color: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-style: normal;
+  line-height: 22px;
+  text-align: center;
+  cursor: pointer;
+}
 .admin-visual .admin-btn {
   padding: 0.4rem 0.6rem;
   font-size: 0.8rem;
