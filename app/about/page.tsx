@@ -47,6 +47,23 @@ export default async function About() {
           ></section>
         )}
       </main>
+
+      {about.journeyTitle && about.journey.length > 0 && (
+        <section className="journey" aria-label={about.journeyTitle}>
+          <h2 className="journey-title">{about.journeyTitle}</h2>
+          <ol className="journey-list">
+            {about.journey.map((j, i) => (
+              <li key={i} className="journey-item">
+                <span className="journey-when">{j.when}</span>
+                <div className="journey-card">
+                  {j.title && <h3>{j.title}</h3>}
+                  {j.text && <p>{j.text}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

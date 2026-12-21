@@ -465,6 +465,59 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
               value={data.about.linkLabel}
               onChange={(v) => edit((d) => { d.about.linkLabel = v; })}
             />
+
+            <Field
+              label="Journey section heading (leave empty to hide the whole section)"
+              value={data.about.journeyTitle}
+              onChange={(v) => edit((d) => { d.about.journeyTitle = v; })}
+            />
+            <div className="admin-list-head">
+              <span>Journey milestones (drag to reorder)</span>
+              <button
+                type="button"
+                className="admin-btn"
+                disabled={data.about.journey.length >= 20}
+                onClick={() => edit((d) => { d.about.journey.push({ when: '', title: '', text: '' }); })}
+              >
+                + Add milestone
+              </button>
+            </div>
+            <SortableList
+              ids={data.about.journey.map((_, i) => String(i))}
+              onMove={(from, to) => edit((d) => move(d.about.journey, from, to))}
+            >
+              {data.about.journey.map((j, i) => (
+                <SortableItem key={i} id={String(i)} className="admin-item">
+                  {(handle) => (
+                    <>
+                      <div className="admin-item-head">
+                        <Grip handle={handle} label={`Drag milestone ${i + 1}`} />
+                        <span className="admin-num">{i + 1}</span>
+                        <strong>{j.title || `Milestone ${i + 1}`}</strong>
+                        <button type="button" className="admin-btn danger small" onClick={() => edit((d) => { d.about.journey.splice(i, 1); })}>Delete</button>
+                      </div>
+                      <Field
+                        label="When (a year or a phase, e.g. 2021 or Today)"
+                        value={j.when}
+                        onChange={(v) => edit((d) => { d.about.journey[i].when = v; })}
+                      />
+                      <Field
+                        label="Title"
+                        value={j.title}
+                        onChange={(v) => edit((d) => { d.about.journey[i].title = v; })}
+                      />
+                      <Field
+                        label="Text"
+                        multiline
+                        rows={3}
+                        value={j.text}
+                        onChange={(v) => edit((d) => { d.about.journey[i].text = v; })}
+                      />
+                    </>
+                  )}
+                </SortableItem>
+              ))}
+            </SortableList>
           </section>
         )}
 

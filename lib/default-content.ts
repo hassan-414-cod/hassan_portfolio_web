@@ -36,6 +36,13 @@ export const defaultContent: SiteContent = {
     photoColor: '/me-color.webp',
     photoLamp: '/me-lamp.webp',
     photoShadow: '/me-shadow.webp',
+    journeyTitle: 'My Journey',
+    journey: [
+      { when: 'The start', title: 'Where it began', text: 'Fell in love with building things for the web and with how a good brand makes a business feel real.' },
+      { when: 'Learning', title: 'Sharpening the craft', text: 'Taught myself design and development side by side, one project at a time, until the two worked as one skill.' },
+      { when: 'Brands', title: 'Building brands', text: 'Started working with businesses on identities, websites and campaign content, from first sketch to launch.' },
+      { when: 'Today', title: 'Tools behind the scenes', text: 'Now I also build online stores and custom dashboards that help teams run their work, and I keep growing every project.' },
+    ],
   },
   categories: [
     { slug: 'branding', name: 'Branding' },

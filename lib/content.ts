@@ -37,6 +37,12 @@ export interface Brand {
   gallery: GalleryItem[];
 }
 
+export interface JourneyItem {
+  when: string;  // e.g. a year or a phase ("2021", "Today")
+  title: string;
+  text: string;
+}
+
 export interface SiteContent {
   site: {
     name: string;            // shown top left on every page
@@ -65,6 +71,8 @@ export interface SiteContent {
     photoColor: string;  // colour photo, revealed where the lamp's light falls (optional)
     photoLamp: string;   // picture of the swinging lamp with a transparent background (optional)
     photoShadow: string; // the floor shadow as a separate picture (black with transparency), moves against the lamp (optional)
+    journeyTitle: string; // heading of the section below the photo (empty = the section is hidden)
+    journey: JourneyItem[];
   };
   categories: Category[];
   brands: Brand[];
@@ -74,7 +82,7 @@ export const DEFAULT_COVER = 'linear-gradient(135deg, #2b3f66, #0d1830)';
 
 // ---------- checks ----------
 
-const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20 };
+const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20, journey: 20 };
 
 export function slugify(input: string): string {
   return input
@@ -190,6 +198,14 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
     .map((p: unknown) => str(p, 1200))
     .filter(Boolean);
 
+  // The journey: content saved before it existed gets the defaults; once saved, an empty list stays empty (hidden).
+  const journey: JourneyItem[] = about.journey === undefined
+    ? fallback.about.journey
+    : (Array.isArray(about.journey) ? about.journey : [])
+        .slice(0, LIMITS.journey)
+        .map((j: any) => ({ when: str(j?.when, 30), title: str(j?.title, 100), text: str(j?.text, 800) }))
+        .filter((j: JourneyItem) => j.title || j.text);
+
   return {
     site: {
       name: str(site.name, 60) || fallback.site.name,
@@ -215,6 +231,8 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
       paragraphs,
       linkLabel: str(about.linkLabel, 40),
       ...aboutPhotos(about, fallback.about),
+      journeyTitle: about.journeyTitle === undefined ? fallback.about.journeyTitle : str(about.journeyTitle, 60),
+      journey,
     },
     categories,
     brands,
