@@ -1,0 +1,173 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+/* "Website link" field for a brand. Paste a link and the pictures of that website are fetched automatically:
+   a screenshot of the page (put on the home card straight away when the card has no picture yet),
+   the site's own social image, and the larger pictures found on the page. Each can be used as the cover
+   or added to the gallery. Everything chosen is copied into this site's own storage. */
+
+type Scan = { title: string; description: string; og: string; images: string[] };
+
+async function call(body: Record<string, string>): Promise<any> {
+  const res = await fetch('/api/admin/site-visuals', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.error) throw new Error(json.error || 'Something went wrong.');
+  return json;
+}
+
+function validUrl(v: string): boolean {
+  try {
+    const u = new URL(v.trim());
+    return (u.protocol === 'https:' || u.protocol === 'http:') && /\.[a-z]{2,}$/i.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export default function SiteVisuals({
+  website,
+  cover,
+  onWebsite,
+  onCover,
+  onAddToGallery,
+}: {
+  website: string;
+  cover: string;
+  onWebsite: (v: string) => void;
+  onCover: (url: string) => void;
+  onAddToGallery: (url: string, title: string) => void;
+}) {
+  const [shot, setShot] = useState(''); // stored screenshot
+  const [scan, setScan] = useState<Scan | null>(null);
+  const [busy, setBusy] = useState<'' | 'shot' | 'scan'>('');
+  const [importing, setImporting] = useState('');
+  const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const lastFetched = useRef('');
+  const autoCover = useRef(''); // the cover this tool put there, so it may be replaced by the next link
+  const run = useRef(0);
+  const coverNow = useRef(cover);
+  coverNow.current = cover;
+
+  async function fetchAll(url: string) {
+    const id = ++run.current;
+    lastFetched.current = url.trim();
+    setError('');
+    setNote('');
+    setShot('');
+    setScan(null);
+    setBusy('shot');
+
+    // the quick page scan and the slower screenshot run together
+    const scanning = call({ action: 'scan', url })
+      .then((r) => { if (id === run.current) setScan({ title: r.title, description: r.description, og: r.og, images: r.images }); })
+      .catch((e) => { if (id === run.current) setError(e.message); });
+    const shooting = call({ action: 'screenshot', url })
+      .then((r) => {
+        if (id !== run.current) return;
+        setShot(r.url);
+        // use it as the card picture when there is none yet, or when the last one also came from a link
+        if (!coverNow.current || coverNow.current === autoCover.current) {
+          autoCover.current = r.url;
+          onCover(r.url);
+          setNote('The page screenshot is now the home card picture. Pick another below if you prefer.');
+        } else {
+          setNote('This brand already has a cover picture, so it was left as it is. Use the pictures below to change it.');
+        }
+      })
+      .catch((e) => { if (id === run.current) setError((prev) => prev || e.message); });
+    await Promise.all([scanning, shooting]);
+    if (id === run.current) setBusy('');
+  }
+
+  // fetch on its own a moment after a valid link is typed or pasted
+  useEffect(() => {
+    if (!validUrl(website) || website.trim() === lastFetched.current) return;
+    const t = setTimeout(() => fetchAll(website), 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [website]);
+
+  async function use(kind: 'cover' | 'gallery', remote: string, label: string) {
+    setError('');
+    setImporting(remote + kind);
+    try {
+      const url = remote === shot ? remote : (await call({ action: 'import', url: remote })).url;
+      if (kind === 'cover') {
+        autoCover.current = '';
+        onCover(url);
+        setNote('Cover picture changed.');
+      } else {
+        onAddToGallery(url, label);
+        setNote('Added to the gallery below.');
+      }
+    } catch (e: any) {
+      setError(e?.message || 'That picture could not be used.');
+    } finally {
+      setImporting('');
+    }
+  }
+
+  const options: { src: string; label: string }[] = [];
+  if (shot) options.push({ src: shot, label: 'Page screenshot' });
+  if (scan?.og) options.push({ src: scan.og, label: 'Social image' });
+  (scan?.images || []).forEach((src, i) => options.push({ src, label: `Picture ${i + 1}` }));
+
+  return (
+    <div className="admin-field">
+      <span>Website link</span>
+      <div className="admin-sitelink">
+        <input
+          type="text"
+          inputMode="url"
+          value={website}
+          placeholder="https://their-website.com"
+          aria-label="Website link"
+          onChange={(e) => onWebsite(e.target.value)}
+        />
+        <button
+          type="button"
+          className="admin-btn"
+          disabled={!validUrl(website) || busy !== ''}
+          onClick={() => fetchAll(website)}
+        >
+          {busy ? 'Fetching…' : 'Fetch visuals'}
+        </button>
+      </div>
+      <small>
+        Paste the brand&apos;s website and its pictures are fetched for you. The link is also shown on the brand page.
+        Pictures are taken from the public page by a screenshot service.
+      </small>
+
+      {busy === 'shot' && <p className="admin-note">Taking a picture of the page… this can take up to a minute.</p>}
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      {note && !error && <p className="admin-note">{note}</p>}
+      {scan?.title && <small>Found: {scan.title}</small>}
+
+      {options.length > 0 && (
+        <div className="admin-visuals">
+          {options.map((o) => (
+            <div key={o.src} className="admin-visual">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className={o.label === 'Social image' ? 'is-logo' : undefined} src={o.src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = 'none')} />
+              <b>{o.label}</b>
+              <div className="admin-row">
+                <button type="button" className="admin-btn" disabled={importing !== ''} onClick={() => use('cover', o.src, o.label)}>
+                  {importing === o.src + 'cover' ? 'Saving…' : 'Use as cover'}
+                </button>
+                <button type="button" className="admin-btn ghost" disabled={importing !== ''} onClick={() => use('gallery', o.src, scan?.title || o.label)}>
+                  {importing === o.src + 'gallery' ? 'Saving…' : '+ Gallery'}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

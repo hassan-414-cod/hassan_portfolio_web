@@ -45,6 +45,12 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
             {brand.tagline && <p className="brand-tagline">{brand.tagline}</p>}
             {brand.summary && <p className="brand-summary">{brand.summary}</p>}
 
+            {brand.website && (
+              <a className="back-link" href={brand.website} target="_blank" rel="noopener noreferrer">
+                Visit website ↗
+              </a>
+            )}
+
             {(brand.client || brand.scope) && (
               <>
                 <span className="brand-rule" aria-hidden />

@@ -34,6 +34,7 @@ export interface Brand {
   summary: string;
   client: string;
   scope: string;
+  website?: string;   // the brand's own website (used by the admin to fetch preview pictures; shown as a link)
   gallery: GalleryItem[];
 }
 
@@ -190,6 +191,7 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
       summary: str(b?.summary, 600),
       client: str(b?.client, 80),
       scope: str(b?.scope, 120),
+      website: linkUrl(b?.website),
       gallery,
     };
   });

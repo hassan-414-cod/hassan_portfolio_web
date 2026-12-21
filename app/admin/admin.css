@@ -767,6 +767,61 @@
   margin-bottom: 1.25rem;
 }
 
+/* ---------- website link + fetched visuals ---------- */
+.admin-sitelink {
+  display: flex;
+  gap: 0.6rem;
+  max-width: 720px;
+}
+.admin-sitelink input {
+  flex: 1;
+  min-width: 0;
+}
+.admin-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  color: var(--sky);
+}
+.admin-visuals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+.admin-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem;
+  background: rgba(10, 18, 36, 0.7);
+  border: 1px solid rgba(141, 180, 242, 0.22);
+  border-radius: 10px;
+}
+.admin-visual img {
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+  background: #0b1220;
+}
+.admin-visual img.is-logo {
+  object-fit: contain;
+  padding: 0.6rem;
+}
+.admin-visual b {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.admin-visual .admin-row {
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.admin-visual .admin-btn {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+}
+
 /* ---------- layout customizing (like arranging a HUD) ---------- */
 .admin-customize {
   display: flex;

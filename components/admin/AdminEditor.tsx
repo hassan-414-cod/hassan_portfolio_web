@@ -14,6 +14,7 @@ import { Field, FrameField, ImageField } from './fields';
 import { Grip, SortableItem, SortableList, followIndex } from './Sortable';
 import LayoutControls from './LayoutControls';
 import Enquiries from './Enquiries';
+import SiteVisuals from './SiteVisuals';
 import { DEFAULT_LAYOUT, loadLayout, saveLayout, type LayoutPrefs } from './layoutPrefs';
 
 type Tab = 'home' | 'me' | 'brands' | 'tags' | 'enquiries' | 'settings';
@@ -595,6 +596,20 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
                     onChange={(v) => edit((d) => { d.brands[sel].slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-'); })}
                   />
                 </div>
+
+                <SiteVisuals
+                  key={brand.slug + sel}
+                  website={brand.website || ''}
+                  cover={brand.image}
+                  onWebsite={(v) => edit((d) => { d.brands[sel].website = v; })}
+                  onCover={(url) => edit((d) => { d.brands[sel].image = url; })}
+                  onAddToGallery={(url, title) =>
+                    edit((d) => {
+                      const g = d.brands[sel].gallery;
+                      if (g.length < 40) g.push({ title: title.slice(0, 80) || 'Untitled', type: 'campaign', cover: d.brands[sel].cover, image: url, duration: '', link: '' });
+                    })
+                  }
+                />
 
                 <ImageField
                   label="Cover picture (home card)"
