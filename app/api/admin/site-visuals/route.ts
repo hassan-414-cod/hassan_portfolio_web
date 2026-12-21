@@ -59,46 +59,128 @@ function absolute(href: string, base: URL): string {
 
 const SKIP = /(logo|icon|favicon|sprite|avatar|pixel|blank|placeholder|spacer|badge|loader|arrow|flag|emoji|tracking|gravatar|mouse|cursor|divider|shape|pattern)/i;
 
+function widest(srcset: string): string {
+  const best = srcset
+    .split(',')
+    .map((p) => p.trim().split(/\s+/))
+    .map(([u, w]) => ({ u, w: parseInt(w || '0', 10) || 0 }))
+    .filter((x) => x.u)
+    .sort((a, b) => b.w - a.w)[0];
+  return best?.u || '';
+}
+
+function okImage(abs: string): boolean {
+  if (!abs || /\.svg(\?|$)/i.test(abs) || SKIP.test(abs)) return false;
+  const size = abs.match(/-(\d{2,4})x(\d{2,4})\.(jpe?g|png|webp|avif)/i);
+  return !(size && Number(size[1]) < 400);
+}
+
 function pageImages(html: string, base: URL): string[] {
   const found: string[] = [];
+  const add = (raw: string) => {
+    if (!raw || raw.startsWith('data:')) return;
+    const abs = absolute(raw, base);
+    if (okImage(abs) && !found.includes(abs)) found.push(abs);
+  };
   for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
-    let src = attr(tag, 'data-src') || attr(tag, 'data-lazy-src') || attr(tag, 'src');
-    const srcset = attr(tag, 'srcset') || attr(tag, 'data-srcset');
-    if (srcset) {
-      // the widest picture in the srcset
-      const best = srcset
-        .split(',')
-        .map((p) => p.trim().split(/\s+/))
-        .map(([u, w]) => ({ u, w: parseInt(w || '0', 10) || 0 }))
-        .sort((a, b) => b.w - a.w)[0];
-      if (best?.u && (best.w >= 500 || !src)) src = best.u;
-    }
-    if (!src || src.startsWith('data:')) continue;
-    const abs = absolute(src, base);
-    if (!abs || /\.svg(\?|$)/i.test(abs) || SKIP.test(abs)) continue;
-    const size = abs.match(/-(\d{2,4})x(\d{2,4})\.(jpe?g|png|webp|avif)/i);
-    if (size && Number(size[1]) < 400) continue;
     const w = parseInt(attr(tag, 'width'), 10);
     if (w && w < 300) continue;
-    if (!found.includes(abs)) found.push(abs);
-    if (found.length >= 10) break;
+    const srcset = attr(tag, 'srcset') || attr(tag, 'data-srcset');
+    const src = attr(tag, 'data-src') || attr(tag, 'data-lazy-src') || attr(tag, 'src');
+    const wide = srcset ? widest(srcset) : '';
+    add(wide && /\s\d{3,4}w/.test(srcset) ? wide : src || wide);
   }
+  for (const tag of html.match(/<source\b[^>]*>/gi) || []) add(widest(attr(tag, 'srcset') || attr(tag, 'data-srcset')));
+  // pictures set as CSS backgrounds, which many sliders and hero banners use
+  for (const m of html.matchAll(/(?:background(?:-image)?\s*:[^;"']*|data-bg(?:-image)?\s*=\s*["'])url\(\s*["']?([^"')\s]+)/gi)) add(decode(m[1]));
   return found;
 }
 
-async function scan(rawUrl: string) {
-  const { res, url } = await safeGet(rawUrl, { accept: 'text/html,application/xhtml+xml' });
-  if (!res.ok) throw new Error(`The website answered with an error (${res.status}).`);
-  const bytes = await readLimited(res, MAX_HTML);
-  // a very big page is still useful: fall back to reading the start of it
-  const html = new TextDecoder().decode(bytes || new Uint8Array());
-  if (!html) throw new Error('The page was empty or too large to read.');
+const MAX_PAGES = 8; // pages read besides the first one
+const PER_PAGE = 14; // pictures kept per page
+const PAGE_WORDS = /(about|service|product|portfolio|work|project|gallery|case|collection|shop|catalog|package|tour|brand|solution|team|contact|offer|menu|store|our)/i;
+const PAGE_SKIP = /(login|log-in|signin|sign-in|register|signup|cart|checkout|account|privacy|terms|cookie|policy|wp-admin|wp-login|wp-json|feed|author|tag\/|category\/|search|\.(pdf|jpe?g|png|gif|webp|svg|zip|mp4|mp3|docx?|xlsx?|xml|css|js)$)/i;
 
+function sameSite(a: URL, b: URL): boolean {
+  return a.hostname.replace(/^www\./, '') === b.hostname.replace(/^www\./, '');
+}
+
+/** The pages this page links to inside the same website, most promising first. */
+function internalLinks(html: string, base: URL): URL[] {
+  const seen = new Set<string>([base.origin + base.pathname.replace(/\/$/, '')]);
+  const out: { u: URL; score: number }[] = [];
+  for (const tag of html.match(/<a\b[^>]*>/gi) || []) {
+    const href = attr(tag, 'href');
+    if (!href || /^(#|mailto:|tel:|javascript:)/i.test(href)) continue;
+    let u: URL;
+    try {
+      u = new URL(href, base);
+    } catch {
+      continue;
+    }
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || !sameSite(u, base) || u.search) continue;
+    u.hash = '';
+    const key = u.origin + u.pathname.replace(/\/$/, '');
+    if (seen.has(key) || u.pathname === '/' || PAGE_SKIP.test(u.pathname)) continue;
+    seen.add(key);
+    // short, meaningful paths come first
+    const depth = u.pathname.split('/').filter(Boolean).length;
+    out.push({ u, score: (PAGE_WORDS.test(u.pathname) ? 10 : 0) - depth });
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, MAX_PAGES).map((x) => x.u);
+}
+
+type PageResult = { url: string; title: string; images: string[] };
+
+async function readPage(raw: string, timeoutMs: number): Promise<{ html: string; url: URL } | null> {
+  try {
+    const { res, url } = await safeGet(raw, { accept: 'text/html,application/xhtml+xml', timeoutMs });
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('html')) return null;
+    const bytes = await readLimited(res, MAX_HTML);
+    const html = bytes ? new TextDecoder().decode(bytes) : '';
+    return html ? { html, url } : null;
+  } catch {
+    return null;
+  }
+}
+
+function describe(html: string, url: URL, seen: Set<string>): PageResult & { og: string } {
   const og = absolute(meta(html, 'og:image') || meta(html, 'og:image:url') || meta(html, 'twitter:image') || meta(html, 'twitter:image:src'), url);
   const title = meta(html, 'og:title') || decode((html.match(/<title[^>]*>([^<]*)/i)?.[1] || '').trim());
-  const description = meta(html, 'og:description') || meta(html, 'description');
-  const images = pageImages(html, url).filter((u) => u !== og);
-  return { url: url.toString(), title: title.slice(0, 120), description: description.slice(0, 300), og, images };
+  // each picture is listed once, on the first page where it appears
+  const images = [og, ...pageImages(html, url)]
+    .filter((u, i, all) => !!u && all.indexOf(u) === i && !seen.has(u))
+    .slice(0, PER_PAGE);
+  images.forEach((u) => seen.add(u));
+  return { url: url.toString(), title: title.slice(0, 100), images, og };
+}
+
+async function scan(rawUrl: string) {
+  const first = await readPage(rawUrl, 15000);
+  if (!first) throw new Error('The page could not be read. Check the address, or the site may block automatic visitors.');
+
+  const seen = new Set<string>();
+  const home = describe(first.html, first.url, seen);
+  const description = meta(first.html, 'og:description') || meta(first.html, 'description');
+
+  // go deeper: read the pages it links to, a few at a time
+  const links = internalLinks(first.html, first.url);
+  const pages: PageResult[] = [{ url: home.url, title: home.title, images: home.images }];
+  const results = await Promise.all(links.map((l) => readPage(l.toString(), 20000)));
+  for (const r of results) {
+    if (!r) continue;
+    const p = describe(r.html, r.url, seen);
+    // a page with no pictures in its code (its content is built in the browser) is still listed: it can be screenshotted
+    pages.push({ url: p.url, title: p.title, images: p.images });
+  }
+
+  return {
+    url: first.url.toString(),
+    title: home.title,
+    description: description.slice(0, 300),
+    og: home.og,
+    pages,
+  };
 }
 
 async function importImage(rawUrl: string, timeoutMs = 12000): Promise<string> {

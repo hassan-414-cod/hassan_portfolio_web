@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-/* "Website link" field for a brand. Paste a link and the pictures of that website are fetched automatically:
-   a screenshot of the page (put on the home card straight away when the card has no picture yet),
-   the site's own social image, and the larger pictures found on the page. Each can be used as the cover
-   or added to the gallery. Everything chosen is copied into this site's own storage. */
+/* "Website link" field for a brand. Paste a link and the website is explored for you: the home page and the pages
+   it links to (About, Services, Products…) are read and every picture found is listed, grouped by page. Any page can
+   also be screenshotted. Each picture can be used as the cover, added to the slideshow of the home card, or added to
+   the gallery. Everything chosen is copied into this site's own storage. */
 
-type Scan = { title: string; description: string; og: string; images: string[] };
+type Page = { url: string; title: string; images: string[] };
 
 async function call(body: Record<string, string>): Promise<any> {
   const res = await fetch('/api/admin/site-visuals', {
@@ -29,6 +29,14 @@ function validUrl(v: string): boolean {
   }
 }
 
+function pageName(p: Page): string {
+  let path = '/';
+  try {
+    path = new URL(p.url).pathname;
+  } catch {}
+  return path === '/' ? 'Home page' : path.replace(/^\/|\/$/g, '');
+}
+
 export default function SiteVisuals({
   website,
   cover,
@@ -46,13 +54,15 @@ export default function SiteVisuals({
   onCovers: (urls: string[]) => void;
   onAddToGallery: (url: string, title: string) => void;
 }) {
-  const [shot, setShot] = useState(''); // stored screenshot
-  const [scan, setScan] = useState<Scan | null>(null);
-  const [busy, setBusy] = useState<'' | 'shot' | 'scan'>('');
+  const [pages, setPages] = useState<Page[]>([]);
+  const [shots, setShots] = useState<Record<string, string>>({}); // page address -> its stored screenshot
+  const [scanned, setScanned] = useState(false);
+  const [busy, setBusy] = useState<'' | 'scan' | 'shot' | 'all'>('');
+  const [progress, setProgress] = useState('');
   const [importing, setImporting] = useState('');
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
-  const lastFetched = useRef(website.trim()); // a link that was already saved is not fetched again just by opening the brand
+  const lastFetched = useRef(website.trim()); // a link that was already saved is not screenshotted again just by opening the brand
   const autoCover = useRef(''); // the cover this tool put there, so it may be replaced by the next link
   const run = useRef(0);
   const coverNow = useRef(cover);
@@ -63,16 +73,22 @@ export default function SiteVisuals({
 
   function scanPage(url: string, id: number) {
     return call({ action: 'scan', url })
-      .then((r) => { if (id === run.current) setScan({ title: r.title, description: r.description, og: r.og, images: r.images }); })
+      .then((r) => {
+        if (id !== run.current) return;
+        setPages(r.pages || []);
+        setScanned(true);
+      })
       .catch((e) => { if (id === run.current) setError(e.message); });
   }
 
-  function shootPage(url: string, id: number) {
+  /** Screenshot of one page. `auto` lets it become the home card picture when the card has none yet. */
+  function shootPage(url: string, id: number, auto: boolean) {
     return call({ action: 'screenshot', url })
       .then((r) => {
         if (id !== run.current) return;
-        setShot(r.url);
         saved.current[r.url] = r.url;
+        setShots((s) => ({ ...s, [url]: r.url }));
+        if (!auto) return;
         // use it as the card picture when there is none yet, or when the last one also came from a link
         if (!coverNow.current || coverNow.current === autoCover.current) {
           autoCover.current = r.url;
@@ -85,20 +101,21 @@ export default function SiteVisuals({
       .catch((e) => { if (id === run.current) setError((prev) => prev || e.message); });
   }
 
-  // a newly typed or pasted link: look at the page and take a screenshot together
+  // a newly typed or pasted link: explore the website and screenshot its first page together
   async function fetchAll(url: string) {
     const id = ++run.current;
     lastFetched.current = url.trim();
     setError('');
     setNote('');
-    setShot('');
-    setScan(null);
+    setPages([]);
+    setShots({});
+    setScanned(false);
     setBusy('shot');
-    await Promise.all([scanPage(url, id), shootPage(url, id)]);
+    await Promise.all([scanPage(url, id), shootPage(url, id, true)]);
     if (id === run.current) setBusy('');
   }
 
-  // a link that was already saved: only look at the page again (quick, uses no screenshot allowance)
+  // a link that was already saved: only explore it again (uses no screenshot allowance)
   async function scanOnly(url: string) {
     const id = ++run.current;
     setError('');
@@ -107,13 +124,38 @@ export default function SiteVisuals({
     if (id === run.current) setBusy('');
   }
 
-  async function newShot() {
+  async function shootOne(url: string) {
     const id = ++run.current;
     setError('');
     setNote('');
     setBusy('shot');
-    await shootPage(website, id);
+    await shootPage(url, id, false);
     if (id === run.current) setBusy('');
+  }
+
+  async function shootAll() {
+    const id = ++run.current;
+    setError('');
+    setNote('');
+    setBusy('all');
+    const todo = pages.filter((p) => !shots[p.url]);
+    let next = 0;
+    let done = 0;
+    setProgress(`Screenshot 0 of ${todo.length}…`);
+    // two at a time: faster, and still gentle on the free screenshot service
+    const worker = async () => {
+      while (id === run.current && next < todo.length) {
+        const page = todo[next++];
+        await shootPage(page.url, id, false);
+        done++;
+        if (id === run.current) setProgress(`Screenshot ${done} of ${todo.length}…`);
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    if (id === run.current) {
+      setBusy('');
+      setProgress('');
+    }
   }
 
   // opening a brand that has a link shows that website's pictures again
@@ -134,7 +176,7 @@ export default function SiteVisuals({
     setError('');
     setImporting(remote + kind);
     try {
-      let url = saved.current[remote] || (remote === shot ? remote : '');
+      let url = saved.current[remote] || '';
       if (kind === 'slide' && url && coversNow.current.includes(url)) {
         // already in the slideshow: this click takes it out again
         onCovers(coversNow.current.filter((u) => u !== url));
@@ -162,15 +204,39 @@ export default function SiteVisuals({
     }
   }
 
-  const options: { src: string; label: string }[] = [];
-  if (shot) options.push({ src: shot, label: 'Page screenshot' });
-  if (scan?.og) options.push({ src: scan.og, label: 'Social image' });
-  (scan?.images || []).forEach((src, i) => options.push({ src, label: `Picture ${i + 1}` }));
-
   const inShow = (src: string) => {
-    const u = saved.current[src] || (src === shot ? src : '');
+    const u = saved.current[src] || '';
     return !!u && covers.includes(u);
   };
+
+  const total = pages.reduce((n, p) => n + p.images.length, 0) + Object.keys(shots).length;
+
+  function tile(src: string, label: string, title: string) {
+    return (
+      <div key={src} className="admin-visual">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = 'none')}
+        />
+        <b>{label}</b>
+        <div className="admin-row">
+          <button type="button" className="admin-btn" disabled={importing !== ''} onClick={() => use('cover', src, label)}>
+            {importing === src + 'cover' ? 'Saving…' : 'Use as cover'}
+          </button>
+          <button type="button" className={`admin-btn ghost${inShow(src) ? ' on' : ''}`} disabled={importing !== ''} onClick={() => use('slide', src, label)}>
+            {importing === src + 'slide' ? 'Saving…' : inShow(src) ? '✓ In slideshow' : '+ Slideshow'}
+          </button>
+          <button type="button" className="admin-btn ghost" disabled={importing !== ''} onClick={() => use('gallery', src, title || label)}>
+            {importing === src + 'gallery' ? 'Saving…' : '+ Gallery'}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="admin-field">
@@ -194,15 +260,21 @@ export default function SiteVisuals({
         </button>
       </div>
       <small>
-        Paste the brand&apos;s website and its pictures are fetched for you. The link is also shown on the brand page.
-        Pictures are taken from the public page by a screenshot service.
+        Paste the brand&apos;s website and it is explored for you: the home page and the pages it links to (About, Services, Products…).
+        Every picture found is listed below, page by page. The link is also shown on the brand page.
+        Screenshots are taken by a free screenshot service.
       </small>
 
-      {busy === 'scan' && <p className="admin-note">Looking for pictures on the page…</p>}
-      {busy === 'shot' && <p className="admin-note">Taking a picture of the page… this can take up to a minute.</p>}
+      {busy === 'scan' && <p className="admin-note">Exploring the website… slow sites can take half a minute.</p>}
+      {busy === 'shot' && <p className="admin-note">Exploring the website and taking a picture of the page… this can take up to a minute.</p>}
+      {busy === 'all' && <p className="admin-note">{progress || 'Taking screenshots…'}</p>}
       {error && <p className="admin-error" role="alert">{error}</p>}
       {note && !error && <p className="admin-note">{note}</p>}
-      {scan?.title && <small>Found: {scan.title}</small>}
+      {scanned && (
+        <small>
+          Found {total} picture{total === 1 ? '' : 's'} on {pages.length} page{pages.length === 1 ? '' : 's'}.
+        </small>
+      )}
 
       {covers.length > 0 && (
         <div className="admin-show">
@@ -224,34 +296,40 @@ export default function SiteVisuals({
         </div>
       )}
 
-      {validUrl(website) && scan && !shot && busy === '' && (
+      {scanned && pages.length > 1 && (
         <p className="admin-note">
-          <button type="button" className="admin-btn ghost" onClick={newShot}>Take a page screenshot</button>
+          <button type="button" className="admin-btn ghost" disabled={busy !== ''} onClick={shootAll}>
+            Screenshot every page ({pages.filter((p) => !shots[p.url]).length})
+          </button>
         </p>
       )}
 
-      {options.length > 0 && (
-        <div className="admin-visuals">
-          {options.map((o) => (
-            <div key={o.src} className="admin-visual">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={o.label === 'Social image' ? 'is-logo' : undefined} src={o.src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = 'none')} />
-              <b>{o.label}</b>
-              <div className="admin-row">
-                <button type="button" className="admin-btn" disabled={importing !== ''} onClick={() => use('cover', o.src, o.label)}>
-                  {importing === o.src + 'cover' ? 'Saving…' : 'Use as cover'}
+      {pages.map((p, pi) => {
+        const count = p.images.length + (shots[p.url] ? 1 : 0);
+        return (
+          <details key={p.url} className="admin-page" open={pi === 0}>
+            <summary>
+              <span className="admin-page-name">{pageName(p)}</span>
+              <small>{count} picture{count === 1 ? '' : 's'}</small>
+            </summary>
+            {p.title && <small className="admin-page-title">{p.title}</small>}
+            {!shots[p.url] && (
+              <p className="admin-note">
+                <button type="button" className="admin-btn ghost" disabled={busy !== ''} onClick={() => shootOne(p.url)}>
+                  Take a screenshot of this page
                 </button>
-                <button type="button" className={`admin-btn ghost${inShow(o.src) ? ' on' : ''}`} disabled={importing !== ''} onClick={() => use('slide', o.src, o.label)}>
-                  {importing === o.src + 'slide' ? 'Saving…' : inShow(o.src) ? '✓ In slideshow' : '+ Slideshow'}
-                </button>
-                <button type="button" className="admin-btn ghost" disabled={importing !== ''} onClick={() => use('gallery', o.src, scan?.title || o.label)}>
-                  {importing === o.src + 'gallery' ? 'Saving…' : '+ Gallery'}
-                </button>
-              </div>
+              </p>
+            )}
+            {p.images.length === 0 && !shots[p.url] && (
+              <small>No pictures could be read from this page&apos;s code (the site may build its pages in the browser). A screenshot still works.</small>
+            )}
+            <div className="admin-visuals">
+              {shots[p.url] && tile(shots[p.url], 'Screenshot', p.title)}
+              {p.images.map((src, i) => tile(src, `Picture ${i + 1}`, p.title))}
             </div>
-          ))}
-        </div>
-      )}
+          </details>
+        );
+      })}
     </div>
   );
 }

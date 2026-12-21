@@ -822,6 +822,37 @@
   border-color: var(--orange, #f26a21);
   color: #fff;
 }
+.admin-page {
+  margin-top: 0.8rem;
+  padding: 0.6rem 0.8rem 0.8rem;
+  background: rgba(10, 18, 36, 0.45);
+  border: 1px solid rgba(141, 180, 242, 0.2);
+  border-radius: 10px;
+}
+.admin-page summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  cursor: pointer;
+  font-weight: 600;
+  list-style-position: inside;
+}
+.admin-page-name {
+  overflow-wrap: anywhere;
+}
+.admin-page-title {
+  display: block;
+  margin-top: 0.35rem;
+}
+.admin-page .admin-note {
+  margin-top: 0.6rem;
+}
+.admin-page .admin-btn,
+.admin-note .admin-btn {
+  max-width: 100%;
+  white-space: normal;
+}
 .admin-show {
   margin-top: 0.9rem;
   padding: 0.7rem;
