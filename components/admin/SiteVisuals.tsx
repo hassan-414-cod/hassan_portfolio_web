@@ -61,20 +61,14 @@ export default function SiteVisuals({
   coversNow.current = covers;
   const saved = useRef<Record<string, string>>({}); // picture on the web -> its copy in this site's storage
 
-  async function fetchAll(url: string) {
-    const id = ++run.current;
-    lastFetched.current = url.trim();
-    setError('');
-    setNote('');
-    setShot('');
-    setScan(null);
-    setBusy('shot');
-
-    // the quick page scan and the slower screenshot run together
-    const scanning = call({ action: 'scan', url })
+  function scanPage(url: string, id: number) {
+    return call({ action: 'scan', url })
       .then((r) => { if (id === run.current) setScan({ title: r.title, description: r.description, og: r.og, images: r.images }); })
       .catch((e) => { if (id === run.current) setError(e.message); });
-    const shooting = call({ action: 'screenshot', url })
+  }
+
+  function shootPage(url: string, id: number) {
+    return call({ action: 'screenshot', url })
       .then((r) => {
         if (id !== run.current) return;
         setShot(r.url);
@@ -85,13 +79,48 @@ export default function SiteVisuals({
           onCover(r.url);
           setNote('The page screenshot is now the home card picture. Pick another below if you prefer.');
         } else {
-          setNote('This brand already has a cover picture, so it was left as it is. Use the pictures below to change it.');
+          setNote('The page screenshot is below. This brand already has a cover picture, so it was left as it is.');
         }
       })
       .catch((e) => { if (id === run.current) setError((prev) => prev || e.message); });
-    await Promise.all([scanning, shooting]);
+  }
+
+  // a newly typed or pasted link: look at the page and take a screenshot together
+  async function fetchAll(url: string) {
+    const id = ++run.current;
+    lastFetched.current = url.trim();
+    setError('');
+    setNote('');
+    setShot('');
+    setScan(null);
+    setBusy('shot');
+    await Promise.all([scanPage(url, id), shootPage(url, id)]);
     if (id === run.current) setBusy('');
   }
+
+  // a link that was already saved: only look at the page again (quick, uses no screenshot allowance)
+  async function scanOnly(url: string) {
+    const id = ++run.current;
+    setError('');
+    setBusy('scan');
+    await scanPage(url, id);
+    if (id === run.current) setBusy('');
+  }
+
+  async function newShot() {
+    const id = ++run.current;
+    setError('');
+    setNote('');
+    setBusy('shot');
+    await shootPage(website, id);
+    if (id === run.current) setBusy('');
+  }
+
+  // opening a brand that has a link shows that website's pictures again
+  useEffect(() => {
+    if (validUrl(website)) scanOnly(website);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // fetch on its own a moment after a valid link is typed or pasted
   useEffect(() => {
@@ -169,6 +198,7 @@ export default function SiteVisuals({
         Pictures are taken from the public page by a screenshot service.
       </small>
 
+      {busy === 'scan' && <p className="admin-note">Looking for pictures on the page…</p>}
       {busy === 'shot' && <p className="admin-note">Taking a picture of the page… this can take up to a minute.</p>}
       {error && <p className="admin-error" role="alert">{error}</p>}
       {note && !error && <p className="admin-note">{note}</p>}
@@ -192,6 +222,12 @@ export default function SiteVisuals({
           </div>
           <small>The card shows the cover first, then fades through these. Remove one with ×.</small>
         </div>
+      )}
+
+      {validUrl(website) && scan && !shot && busy === '' && (
+        <p className="admin-note">
+          <button type="button" className="admin-btn ghost" onClick={newShot}>Take a page screenshot</button>
+        </p>
       )}
 
       {options.length > 0 && (
