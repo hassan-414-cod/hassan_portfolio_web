@@ -28,7 +28,7 @@ function CardMedia({ brand }: { brand: Brand }) {
 
   if (slides.length === 0) return <div className="work-media" style={{ background: brand.cover }} />;
   if (slides.length === 1) {
-    return <div className="work-media" style={{ background: `center / cover no-repeat url(${slides[0]})` }} />;
+    return <div className="work-media" style={{ background: `center top / cover no-repeat url(${slides[0]})` }} />;
   }
   const current = at % slides.length;
   return (
