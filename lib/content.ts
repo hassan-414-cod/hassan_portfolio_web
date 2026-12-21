@@ -46,7 +46,8 @@ export interface JourneyItem {
 export interface SiteContent {
   site: {
     name: string;            // shown top left on every page
-    email: string;           // "Get in touch" and "Let's talk" open an email to this address
+    email: string;           // shown on the Contact page
+    phone: string;           // shown on the Contact page, with call and WhatsApp buttons (empty = hidden)
     metaTitle: string;       // browser tab title and search result title
     metaDescription: string; // search result description
   };
@@ -210,6 +211,7 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
     site: {
       name: str(site.name, 60) || fallback.site.name,
       email: email(site.email, fallback.site.email),
+      phone: site.phone === undefined ? fallback.site.phone : str(site.phone, 30).replace(/[^\d+()\-\s]/g, ''),
       metaTitle: str(site.metaTitle, 80) || fallback.site.metaTitle,
       metaDescription: str(site.metaDescription, 300),
     },

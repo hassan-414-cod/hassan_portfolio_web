@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
 import SiteNav from '../components/SiteNav';
 import WorkGrid from '../components/WorkGrid';
 import Lines from '../components/Lines';
@@ -8,7 +9,7 @@ import { getContent } from '../lib/storage';
 export const dynamic = 'force-dynamic'; // always shows what was last saved in /admin
 
 export default async function Home() {
-  const { site, home, brands, categories } = await getContent();
+  const { home, brands, categories } = await getContent();
   // zoom and position chosen in /admin; the picture itself is shown in full
   const heroStyle = {
     '--hero-zoom': home.heroZoom / 100,
@@ -45,9 +46,9 @@ export default async function Home() {
       <footer className="cta">
         <div className="cta-inner">
           <h2 className="cta-title">{home.ctaTitle}</h2>
-          <a href={`mailto:${site.email}`} className="cta-link">
+          <Link href="/contact" className="cta-link">
             {home.ctaLabel} <ArrowUpRight size={20} />
-          </a>
+          </Link>
         </div>
       </footer>
     </div>

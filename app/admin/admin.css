@@ -965,3 +965,60 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ---------- Enquiries inbox ---------- */
+.enq-date {
+  margin-left: auto;
+  margin-right: 0.8rem;
+  color: var(--a-muted, #8fa3c7);
+  white-space: nowrap;
+}
+
+.enq-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0.2rem;
+}
+
+.enq-chip {
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  background: rgba(242, 106, 33, 0.16);
+  color: #ffb98f;
+}
+
+.enq-message {
+  margin: 0.7rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.enq-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.6rem 1.2rem;
+  margin: 0;
+}
+
+.enq-meta dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--a-muted, #8fa3c7);
+}
+
+.enq-meta dd {
+  margin: 0.1rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.enq-meta a {
+  text-decoration: underline;
+}
+
+.admin-panel .enq:first-of-type {
+  margin-top: 1.2rem;
+}

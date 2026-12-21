@@ -7,7 +7,7 @@ import { ArrowUpRight, Monogram } from './Icons';
 
 /* Shared top bar for every page. Flat, and not fixed: it scrolls away with the page.
    `lined` adds the thin line under it (used on the Me page). */
-export default function Navbar({ name, email, lined = false }: { name: string; email: string; lined?: boolean }) {
+export default function Navbar({ name, lined = false }: { name: string; lined?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setIsMenuOpen(false);
@@ -28,13 +28,13 @@ export default function Navbar({ name, email, lined = false }: { name: string; e
           </Link>
         </li>
         <li className="mobile-only">
-          <a href={`mailto:${email}`} className="nav-link" onClick={close}>Get in touch</a>
+          <Link href="/contact" className="nav-link" onClick={close}>Get in touch</Link>
         </li>
       </ul>
       <div className="nav-action">
-        <a href={`mailto:${email}`} className="btn-outline">
+        <Link href="/contact" className="btn-outline">
           Get in touch <ArrowUpRight size={15} />
-        </a>
+        </Link>
       </div>
       <button
         type="button"

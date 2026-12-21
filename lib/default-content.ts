@@ -8,6 +8,7 @@ export const defaultContent: SiteContent = {
   site: {
     name: 'Hassan Mahmud',
     email: 'hassanmahmood.4242@gmail.com',
+    phone: '03498471863',
     metaTitle: 'Hassan Mahmud',
     metaDescription:
       'Hassan Mahmud builds brands and digital products: design, technology and production together to help businesses grow.',

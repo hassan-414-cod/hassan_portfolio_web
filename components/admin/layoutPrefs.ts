@@ -10,7 +10,7 @@ export type LayoutPrefs = {
   saveFloat: boolean; // Save button floats at the bottom right instead of sitting in the menu
 };
 
-export const NAV_IDS = ['home', 'me', 'brands', 'tags', 'settings'];
+export const NAV_IDS = ['home', 'me', 'brands', 'tags', 'enquiries', 'settings'];
 export const FOOT_IDS = ['save', 'view', 'logout'];
 
 export const DEFAULT_LAYOUT: LayoutPrefs = {

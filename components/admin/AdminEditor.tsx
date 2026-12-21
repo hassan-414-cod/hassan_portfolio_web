@@ -13,9 +13,10 @@ import {
 import { Field, FrameField, ImageField } from './fields';
 import { Grip, SortableItem, SortableList, followIndex } from './Sortable';
 import LayoutControls from './LayoutControls';
+import Enquiries from './Enquiries';
 import { DEFAULT_LAYOUT, loadLayout, saveLayout, type LayoutPrefs } from './layoutPrefs';
 
-type Tab = 'home' | 'me' | 'brands' | 'tags' | 'settings';
+type Tab = 'home' | 'me' | 'brands' | 'tags' | 'enquiries' | 'settings';
 type Status = { kind: 'ok' | 'error' | 'busy'; text: string } | null;
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -23,6 +24,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'me', label: 'Me page', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
   { id: 'brands', label: 'Brands', icon: 'M3 7h18v13H3zM8 7V4h8v3' },
   { id: 'tags', label: 'Tags', icon: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01' },
+  { id: 'enquiries', label: 'Enquiries', icon: 'M3 6h18v12H3zM3 7l9 7 9-7' },
   { id: 'settings', label: 'Site settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z' },
 ];
 
@@ -805,6 +807,9 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
           </section>
         )}
 
+        {/* ---------------- ENQUIRIES ---------------- */}
+        {tab === 'enquiries' && <Enquiries />}
+
         {/* ---------------- SETTINGS ---------------- */}
         {tab === 'settings' && (
           <section className="admin-panel">
@@ -812,9 +817,15 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
             <Field label="Your name (top left of every page)" value={data.site.name} onChange={(v) => edit((d) => { d.site.name = v; })} />
             <Field
               label="Contact email"
-              hint='"Get in touch" and "Let&apos;s talk" open an email to this address.'
+              hint="Shown on the Contact page, which the Get in touch buttons open."
               value={data.site.email}
               onChange={(v) => edit((d) => { d.site.email = v; })}
+            />
+            <Field
+              label="Phone number"
+              hint="Shown on the Contact page with call and WhatsApp buttons. A number starting with 0 is treated as Pakistan (+92). Leave empty to hide it."
+              value={data.site.phone}
+              onChange={(v) => edit((d) => { d.site.phone = v; })}
             />
             <Field label="Browser tab title" value={data.site.metaTitle} onChange={(v) => edit((d) => { d.site.metaTitle = v; })} />
             <Field

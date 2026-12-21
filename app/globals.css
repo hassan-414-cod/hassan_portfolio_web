@@ -1587,3 +1587,317 @@ ul {
     padding: 2rem;
   }
 }
+
+/* ---------- Contact page ---------- */
+.cpage {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 5vw, 4.2rem) var(--gutter) 6rem;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.cpage-title {
+  font-size: clamp(3rem, 6.4vw, 6.4rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+.cpage-title .dot {
+  color: var(--orange);
+}
+
+.cpage-lead {
+  max-width: 34rem;
+  margin: 1.6rem 0 2rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.cpage-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+  max-width: 34rem;
+}
+
+.cpage-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass-bg);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+a.cpage-card:hover {
+  border-color: var(--orange);
+  background: rgba(242, 106, 33, 0.07);
+}
+
+.cpage-card svg {
+  flex: none;
+  color: var(--orange);
+}
+
+.cpage-card span {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.cpage-card small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sky);
+}
+
+.cpage-card strong {
+  font-size: clamp(0.95rem, 1.25vw, 1.1rem);
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+/* the form panel */
+.cform {
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  border: 1px solid rgba(141, 180, 242, 0.4);
+  border-radius: 22px;
+  background: #0b1826;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.cform-title,
+.cform.done h2 {
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cform-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.cform-field {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.cform-field > span,
+.cform-group legend {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  padding: 0;
+}
+
+.cform-group legend {
+  margin-bottom: 0.55rem;
+}
+
+.cform-field b {
+  color: var(--orange);
+}
+
+.cform-field small {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.cform input[type="text"],
+.cform input[type="email"],
+.cform input[type="tel"],
+.cform select,
+.cform textarea {
+  width: 100%;
+  padding: 0.8rem 0.95rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.cform textarea {
+  resize: vertical;
+  min-height: 9rem;
+  line-height: 1.45;
+}
+
+.cform select option {
+  background: #0b1826;
+  color: #fff;
+}
+
+.cform input::placeholder,
+.cform textarea::placeholder {
+  color: rgba(180, 196, 224, 0.55);
+}
+
+.cform input:focus-visible,
+.cform select:focus-visible,
+.cform textarea:focus-visible {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(242, 106, 33, 0.22);
+}
+
+.cform-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.cform-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.88rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.cform-chip:hover {
+  border-color: var(--sky);
+}
+
+.cform-chip.on {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+
+/* the real checkbox stays in the page (so keyboards and screen readers work) but is not drawn */
+.cform-chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.cform-chip:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px rgba(242, 106, 33, 0.35);
+}
+
+.cform-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cform-error {
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  color: #ffb4a0;
+  background: rgba(255, 100, 70, 0.1);
+  border: 1px solid rgba(255, 120, 90, 0.4);
+  border-radius: 12px;
+}
+
+.cform-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  justify-self: start;
+  padding: 0.95rem 2rem;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--orange);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.cform-submit:hover:not(:disabled) {
+  background: var(--accent-secondary);
+  transform: translateY(-1px);
+}
+
+.cform-submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.cform-muted {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.cform-muted a {
+  color: var(--sky);
+  text-decoration: underline;
+}
+
+.cform.done {
+  text-align: left;
+  justify-items: start;
+}
+
+.cform-check {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--orange);
+  border-radius: 50%;
+}
+
+.cform-again {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-main);
+  background: none;
+  padding: 0 0 0.3rem;
+  border: 0;
+  border-bottom: 3px solid var(--orange);
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .cpage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .cform-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cform-submit {
+    justify-self: stretch;
+  }
+}

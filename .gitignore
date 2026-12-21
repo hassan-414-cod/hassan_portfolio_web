@@ -5,3 +5,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# messages from the contact form (personal data)
+data/enquiries.json
