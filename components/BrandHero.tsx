@@ -17,7 +17,7 @@ export default function BrandHero({ slides, label }: { slides: GalleryItem[]; la
       className="brand-hero"
       role="img"
       aria-label={`${label}: ${s.title}`}
-      style={{ background: s.image ? `center / cover no-repeat url(${s.image})` : s.cover }}
+      style={{ background: s.image ? `center top / cover no-repeat url(${s.image})` : s.cover }}
     >
       {total > 1 && (
         <div className="slider">

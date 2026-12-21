@@ -45,7 +45,7 @@ export default function BrandGallery({ items }: { items: GalleryItem[] }) {
               </figcaption>
             </>
           );
-          const style = { background: g.image ? `center / cover no-repeat url(${g.image})` : g.cover };
+          const style = { background: g.image ? `center top / cover no-repeat url(${g.image})` : g.cover };
           return g.link ? (
             <a key={i} className="tile tile-link" style={style} href={g.link} target="_blank" rel="noopener noreferrer">
               {inner}
