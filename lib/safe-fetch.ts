@@ -62,6 +62,7 @@ export async function safeGet(raw: string, init: { accept?: string; timeoutMs?: 
       headers: {
         'user-agent': 'Mozilla/5.0 (compatible; PortfolioPreview/1.0)',
         accept: init.accept || '*/*',
+        'accept-language': 'en-US,en;q=0.9',
       },
     }).catch((e: any) => {
       throw new Error(e?.name === 'TimeoutError' ? 'The website took too long to answer.' : 'The website could not be reached.');
@@ -98,4 +99,19 @@ export async function readLimited(res: Response, maxBytes: number): Promise<Uint
     at += c.length;
   }
   return out;
+}
+
+/** Reads at most maxBytes of a response and ignores the rest (enough to find the pictures on a very big page). */
+export async function readUpTo(res: Response, maxBytes: number): Promise<Uint8Array> {
+  const reader = res.body?.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (reader && total < maxBytes) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.length;
+  }
+  await reader?.cancel().catch(() => {});
+  return Buffer.concat(chunks).subarray(0, maxBytes);
 }

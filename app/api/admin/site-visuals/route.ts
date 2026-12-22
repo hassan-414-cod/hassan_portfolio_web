@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAdmin, sameOrigin } from '../../../../lib/auth';
 import { saveUpload } from '../../../../lib/storage';
-import { assertPublicUrl, readLimited, safeGet } from '../../../../lib/safe-fetch';
+import { assertPublicUrl, readLimited, readUpTo, safeGet } from '../../../../lib/safe-fetch';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // the page screenshot can take a while
@@ -12,7 +12,8 @@ export const maxDuration = 60; // the page screenshot can take a while
      action "import"     – copies one picture from the web into this site's own storage
    Only a logged-in admin can use it, and addresses that point at private networks are refused. */
 
-const MAX_HTML = 1_500_000;
+const MAX_HTML = 4_000_000; // a longer page is read up to here
+const SCAN_BUDGET = 48_000; // the whole exploring step must finish within this, under the 60 s server limit
 const MAX_IMAGE = 4 * 1024 * 1024;
 const TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -132,16 +133,49 @@ function internalLinks(html: string, base: URL): URL[] {
 
 type PageResult = { url: string; title: string; images: string[] };
 
-async function readPage(raw: string, timeoutMs: number): Promise<{ html: string; url: URL } | null> {
+type ReadResult = { html: string; url: URL; reason?: undefined } | { reason: string; html?: undefined; url?: undefined };
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The same address, then with www added or removed: some servers only answer one of the two. */
+function variants(raw: string): string[] {
+  const out = [raw];
   try {
-    const { res, url } = await safeGet(raw, { accept: 'text/html,application/xhtml+xml', timeoutMs });
-    if (!res.ok || !(res.headers.get('content-type') || '').includes('html')) return null;
-    const bytes = await readLimited(res, MAX_HTML);
-    const html = bytes ? new TextDecoder().decode(bytes) : '';
-    return html ? { html, url } : null;
-  } catch {
-    return null;
+    const u = new URL(raw.trim());
+    const w = new URL(u);
+    w.hostname = u.hostname.startsWith('www.') ? u.hostname.slice(4) : `www.${u.hostname}`;
+    out.push(w.toString());
+  } catch {}
+  return out;
+}
+
+/** Reads a page, trying again when the server drops the connection, is slow or is briefly busy. */
+async function readPage(addresses: string[], until: number, perTry: number): Promise<ReadResult> {
+  let reason = 'The website did not answer in time.';
+  for (let i = 0; i < addresses.length; i++) {
+    const left = until - Date.now();
+    if (left < 3000) break;
+    if (i > 0) await wait(700);
+    try {
+      const { res, url } = await safeGet(addresses[i], { accept: 'text/html,application/xhtml+xml', timeoutMs: Math.min(perTry, left) });
+      if (!res.ok) {
+        reason = res.status === 401 || res.status === 403
+          ? `The website refuses to be read automatically (error ${res.status}).`
+          : `The website answered with an error (${res.status}).`;
+        await res.body?.cancel().catch(() => {});
+        if (res.status === 429 || res.status >= 500) continue; // busy: worth another try
+        break;
+      }
+      const html = new TextDecoder().decode(await readUpTo(res, MAX_HTML));
+      const type = res.headers.get('content-type') || '';
+      if (type.includes('html') || /^\s*</.test(html)) return { html, url };
+      reason = 'That address is not a web page.';
+      break;
+    } catch (e: any) {
+      reason = e?.name === 'TimeoutError' ? 'The website took too long to answer.' : e?.message && !/terminated|aborted|fetch/i.test(e.message) ? e.message : 'The website dropped the connection.';
+    }
   }
+  return { reason };
 }
 
 function describe(html: string, url: URL, seen: Set<string>): PageResult & { og: string } {
@@ -156,19 +190,42 @@ function describe(html: string, url: URL, seen: Set<string>): PageResult & { og:
 }
 
 async function scan(rawUrl: string) {
-  const first = await readPage(rawUrl, 15000);
-  if (!first) throw new Error('The page could not be read. Check the address, or the site may block automatic visitors.');
+  await assertPublicUrl(rawUrl); // a mistyped or private address is reported straight away
+  const until = Date.now() + SCAN_BUDGET;
+  const [main, withOrWithoutWww] = variants(rawUrl);
+  const first = await readPage([main, main, ...(withOrWithoutWww ? [withOrWithoutWww] : [])], until - 8000, 15000);
+  if (first.reason !== undefined) {
+    // not a dead end: the home page is still listed, so it can be screenshotted
+    return {
+      url: rawUrl,
+      title: '',
+      description: '',
+      og: '',
+      pages: [{ url: rawUrl, title: '', images: [] as string[] }],
+      warning: `${first.reason} Its pictures could not be collected this time. A screenshot can still be taken, or press Fetch visuals again in a minute.`,
+    };
+  }
 
   const seen = new Set<string>();
   const home = describe(first.html, first.url, seen);
   const description = meta(first.html, 'og:description') || meta(first.html, 'description');
 
-  // go deeper: read the pages it links to, a few at a time
+  // go deeper: read the pages it links to, three at a time so a small server is not swamped
   const links = internalLinks(first.html, first.url);
+  const results: ReadResult[] = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < links.length) {
+      const i = next++;
+      const link = links[i].toString();
+      results[i] = await readPage([link, link], until, 15000);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+
   const pages: PageResult[] = [{ url: home.url, title: home.title, images: home.images }];
-  const results = await Promise.all(links.map((l) => readPage(l.toString(), 20000)));
   for (const r of results) {
-    if (!r) continue;
+    if (!r || r.reason !== undefined) continue;
     const p = describe(r.html, r.url, seen);
     // a page with no pictures in its code (its content is built in the browser) is still listed: it can be screenshotted
     pages.push({ url: p.url, title: p.title, images: p.images });
@@ -180,6 +237,7 @@ async function scan(rawUrl: string) {
     description: description.slice(0, 300),
     og: home.og,
     pages,
+    warning: '',
   };
 }
 

@@ -9,6 +9,8 @@ import { useEffect, useRef, useState } from 'react';
 
 type Page = { url: string; title: string; images: string[] };
 
+const HOME = 'home'; // where the first screenshot is kept, whatever address the site redirects to
+
 async function call(body: Record<string, string>): Promise<any> {
   const res = await fetch('/api/admin/site-visuals', {
     method: 'POST',
@@ -61,6 +63,7 @@ export default function SiteVisuals({
   const [progress, setProgress] = useState('');
   const [importing, setImporting] = useState('');
   const [error, setError] = useState('');
+  const [warning, setWarning] = useState(''); // the site could not be read: its pictures are missing
   const [note, setNote] = useState('');
   const lastFetched = useRef(website.trim()); // a link that was already saved is not screenshotted again just by opening the brand
   const autoCover = useRef(''); // the cover this tool put there, so it may be replaced by the next link
@@ -76,18 +79,25 @@ export default function SiteVisuals({
       .then((r) => {
         if (id !== run.current) return;
         setPages(r.pages || []);
+        setWarning(r.warning || '');
         setScanned(true);
       })
-      .catch((e) => { if (id === run.current) setError(e.message); });
+      .catch((e) => {
+        if (id !== run.current) return;
+        // even then, keep the home page listed so a screenshot of it has somewhere to appear
+        setPages([{ url, title: '', images: [] }]);
+        setWarning(e.message);
+        setScanned(true);
+      });
   }
 
   /** Screenshot of one page. `auto` lets it become the home card picture when the card has none yet. */
-  function shootPage(url: string, id: number, auto: boolean) {
+  function shootPage(url: string, id: number, auto: boolean, key: string = url) {
     return call({ action: 'screenshot', url })
       .then((r) => {
         if (id !== run.current) return;
         saved.current[r.url] = r.url;
-        setShots((s) => ({ ...s, [url]: r.url }));
+        setShots((s) => ({ ...s, [key]: r.url }));
         if (!auto) return;
         // use it as the card picture when there is none yet, or when the last one also came from a link
         if (!coverNow.current || coverNow.current === autoCover.current) {
@@ -107,11 +117,12 @@ export default function SiteVisuals({
     lastFetched.current = url.trim();
     setError('');
     setNote('');
+    setWarning('');
     setPages([]);
     setShots({});
     setScanned(false);
     setBusy('shot');
-    await Promise.all([scanPage(url, id), shootPage(url, id, true)]);
+    await Promise.all([scanPage(url, id), shootPage(url, id, true, HOME)]);
     if (id === run.current) setBusy('');
   }
 
@@ -123,6 +134,9 @@ export default function SiteVisuals({
     await scanPage(url, id);
     if (id === run.current) setBusy('');
   }
+
+  /** The screenshot already taken of a listed page, if any. */
+  const shotFor = (page: Page, i: number) => shots[page.url] || (i === 0 ? shots[HOME] : '') || '';
 
   async function shootOne(url: string) {
     const id = ++run.current;
@@ -138,7 +152,7 @@ export default function SiteVisuals({
     setError('');
     setNote('');
     setBusy('all');
-    const todo = pages.filter((p) => !shots[p.url]);
+    const todo = pages.filter((p, i) => !shotFor(p, i));
     let next = 0;
     let done = 0;
     setProgress(`Screenshot 0 of ${todo.length}…`);
@@ -270,7 +284,8 @@ export default function SiteVisuals({
       {busy === 'all' && <p className="admin-note">{progress || 'Taking screenshots…'}</p>}
       {error && <p className="admin-error" role="alert">{error}</p>}
       {note && !error && <p className="admin-note">{note}</p>}
-      {scanned && (
+      {warning && <p className="admin-error" role="alert">{warning}</p>}
+      {scanned && !warning && (
         <small>
           Found {total} picture{total === 1 ? '' : 's'} on {pages.length} page{pages.length === 1 ? '' : 's'}.
         </small>
@@ -299,13 +314,14 @@ export default function SiteVisuals({
       {scanned && pages.length > 1 && (
         <p className="admin-note">
           <button type="button" className="admin-btn ghost" disabled={busy !== ''} onClick={shootAll}>
-            Screenshot every page ({pages.filter((p) => !shots[p.url]).length})
+            Screenshot every page ({pages.filter((p, i) => !shotFor(p, i)).length})
           </button>
         </p>
       )}
 
       {pages.map((p, pi) => {
-        const count = p.images.length + (shots[p.url] ? 1 : 0);
+        const shot = shotFor(p, pi);
+        const count = p.images.length + (shot ? 1 : 0);
         return (
           <details key={p.url} className="admin-page" open={pi === 0}>
             <summary>
@@ -313,18 +329,18 @@ export default function SiteVisuals({
               <small>{count} picture{count === 1 ? '' : 's'}</small>
             </summary>
             {p.title && <small className="admin-page-title">{p.title}</small>}
-            {!shots[p.url] && (
+            {!shot && (
               <p className="admin-note">
                 <button type="button" className="admin-btn ghost" disabled={busy !== ''} onClick={() => shootOne(p.url)}>
                   Take a screenshot of this page
                 </button>
               </p>
             )}
-            {p.images.length === 0 && !shots[p.url] && (
+            {p.images.length === 0 && !shot && !warning && (
               <small>No pictures could be read from this page&apos;s code (the site may build its pages in the browser). A screenshot still works.</small>
             )}
             <div className="admin-visuals">
-              {shots[p.url] && tile(shots[p.url], 'Screenshot', p.title)}
+              {shot && tile(shot, 'Screenshot', p.title)}
               {p.images.map((src, i) => tile(src, `Picture ${i + 1}`, p.title))}
             </div>
           </details>
