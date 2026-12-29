@@ -14,16 +14,18 @@ import { Field, FrameField, ImageField } from './fields';
 import { Grip, SortableItem, SortableList, followIndex } from './Sortable';
 import LayoutControls from './LayoutControls';
 import Enquiries from './Enquiries';
+import ProjectsPanel from './Projects';
 import SiteVisuals from './SiteVisuals';
 import { DEFAULT_LAYOUT, loadLayout, saveLayout, type LayoutPrefs } from './layoutPrefs';
 
-type Tab = 'home' | 'me' | 'brands' | 'tags' | 'enquiries' | 'settings';
+type Tab = 'home' | 'me' | 'brands' | 'projects' | 'tags' | 'enquiries' | 'settings';
 type Status = { kind: 'ok' | 'error' | 'busy'; text: string } | null;
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'home', label: 'Home page', icon: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10' },
   { id: 'me', label: 'Me page', icon: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0' },
   { id: 'brands', label: 'Brands', icon: 'M3 7h18v13H3zM8 7V4h8v3' },
+  { id: 'projects', label: 'Projects', icon: 'M4 5h16v14H4zM10 9l5 3-5 3z' },
   { id: 'tags', label: 'Tags', icon: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01' },
   { id: 'enquiries', label: 'Enquiries', icon: 'M3 6h18v12H3zM3 7l9 7 9-7' },
   { id: 'settings', label: 'Site settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.7h4l.4-2.7a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z' },
@@ -256,7 +258,8 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
                 <Icon d={t.icon} />
                 <span>{t.label}</span>
                 {t.id === 'brands' && <em>{data.brands.length}</em>}
-                {t.id === 'tags' && <em>{data.categories.length}</em>}
+                {t.id === 'projects' && <em>{data.projects.length}</em>}
+                      {t.id === 'tags' && <em>{data.categories.length}</em>}
               </button>
             ))
           )}
@@ -838,7 +841,10 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
                         value={c.name}
                         onChange={(e) => edit((d) => { d.categories[i].name = e.target.value; })}
                       />
-                      <small>Used by {data.brands.filter((b) => b.categories.includes(c.slug)).length} brand(s)</small>
+                      <small>
+                        Used by {data.brands.filter((b) => b.categories.includes(c.slug)).length} brand(s),{' '}
+                        {data.projects.filter((p) => p.categories.includes(c.slug)).length} project(s)
+                      </small>
                       <button
                         type="button"
                         className="admin-btn danger small"
@@ -847,6 +853,7 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
                             const slug = d.categories[i].slug;
                             d.categories.splice(i, 1);
                             d.brands.forEach((b) => { b.categories = b.categories.filter((x) => x !== slug); });
+                            d.projects.forEach((p) => { p.categories = p.categories.filter((x) => x !== slug); });
                           })
                         }
                       >
@@ -860,6 +867,9 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
             <p className="admin-muted">Drag a tag by its grip (⋮⋮) to change the order of the filter tabs.</p>
           </section>
         )}
+
+        {/* ---------------- PROJECTS ---------------- */}
+        {tab === 'projects' && <ProjectsPanel data={data} edit={edit} mode={mode} addTag={(n) => addTagNamed(n)} />}
 
         {/* ---------------- ENQUIRIES ---------------- */}
         {tab === 'enquiries' && <Enquiries />}

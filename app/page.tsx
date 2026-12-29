@@ -42,7 +42,12 @@ export default async function Home() {
         </div>
       </header>
 
-      <WorkGrid title={home.brandsTitle} brands={brands} categories={categories} />
+      {/* only tags that a brand uses become filter tabs here; others belong to the Projects page */}
+      <WorkGrid
+        title={home.brandsTitle}
+        brands={brands}
+        categories={categories.filter((c) => brands.some((b) => b.categories.includes(c.slug)))}
+      />
 
       {home.services.length > 0 && (
         <section className="services" id="services" aria-label={home.servicesTitle || 'Services'}>

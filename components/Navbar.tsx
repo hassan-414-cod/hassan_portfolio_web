@@ -12,6 +12,7 @@ export default function Navbar({ name, lined = false, services = true }: { name:
   const pathname = usePathname();
   const close = () => setIsMenuOpen(false);
   const onMe = pathname === '/about';
+  const onProjects = pathname === '/projects';
 
   return (
     <nav className={`navbar ${lined ? 'lined' : ''}`}>
@@ -20,7 +21,11 @@ export default function Navbar({ name, lined = false, services = true }: { name:
         <span>{name}</span>
       </Link>
       <ul className={`nav-center ${isMenuOpen ? 'active' : ''}`}>
-        <li><Link href="/#work" className="nav-link" onClick={close}>Work</Link></li>
+        <li>
+          <Link href="/projects" className={`nav-link ${onProjects ? 'current' : ''}`} aria-current={onProjects ? 'page' : undefined} onClick={close}>
+            Projects
+          </Link>
+        </li>
         {services && <li><Link href="/#services" className="nav-link" onClick={close}>Services</Link></li>}
         <li>
           <Link href="/about" className={`nav-link ${onMe ? 'current' : ''}`} aria-current={onMe ? 'page' : undefined} onClick={close}>

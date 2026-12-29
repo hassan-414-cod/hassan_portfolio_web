@@ -7,6 +7,7 @@ import { put, get, list, del } from '@vercel/blob';
 import { sanitizeContent, type SiteContent } from './content';
 import { defaultContent } from './default-content';
 import type { Enquiry, EnquiryInput } from './enquiry';
+import { MAX_VIDEO_BYTES } from './video';
 
 /*
   Where your edits are kept:
@@ -126,6 +127,20 @@ export async function saveUpload(file: File): Promise<string> {
     return `/uploads/${name}`;
   }
   throw new Error('Uploading is not set up on the live site yet. Connect a Vercel Blob store to this project, then redeploy.');
+}
+
+// ---------- videos ----------
+// On the live site the browser sends a video straight to the Blob store (see app/api/admin/upload-video), because one
+// request to the site cannot carry more than about 4.5 MB. On your computer it is written to public/uploads here.
+
+export async function saveLocalVideo(file: File): Promise<string> {
+  const ext = file.type === 'video/mp4' ? 'mp4' : file.type === 'video/webm' ? 'webm' : '';
+  if (!ext) throw new Error('Only MP4 or WebM videos can be uploaded.');
+  if (file.size > MAX_VIDEO_BYTES) throw new Error('That video is over 30 MB. Make it smaller, or paste a YouTube link instead.');
+  const name = `video-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}.${ext}`;
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await file.arrayBuffer()));
+  return `/uploads/${name}`;
 }
 
 // ---------- enquiries from the contact form ----------

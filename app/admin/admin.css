@@ -1157,3 +1157,5 @@
 .admin-panel .enq:first-of-type {
   margin-top: 1.2rem;
 }
+
+.admin-video { display: block; width: 100%; max-width: 360px; max-height: 260px; margin-bottom: 8px; border-radius: 8px; background: #000; }

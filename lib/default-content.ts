@@ -170,4 +170,5 @@ export const defaultContent: SiteContent = {
       ],
     },
   ],
+  projects: [],
 };

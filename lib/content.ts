@@ -39,6 +39,17 @@ export interface Brand {
   gallery: GalleryItem[];
 }
 
+/** One piece of work on the Projects page. What it shows depends on what is filled in: a video, a YouTube or
+    Vimeo link, a picture, or a website link. */
+export interface Project {
+  title: string;
+  text: string;         // one line under the title (optional)
+  categories: string[]; // tags, the same list the brands use
+  video: string;        // uploaded video file
+  image: string;        // picture, or the still shown before the video plays
+  link: string;         // website, YouTube or Vimeo link
+}
+
 export interface ServiceItem {
   title: string;
   text: string;
@@ -86,13 +97,14 @@ export interface SiteContent {
   };
   categories: Category[];
   brands: Brand[];
+  projects: Project[];
 }
 
 export const DEFAULT_COVER = 'linear-gradient(135deg, #2b3f66, #0d1830)';
 
 // ---------- checks ----------
 
-const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20, journey: 20, covers: 8, services: 12 };
+const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20, journey: 20, covers: 8, services: 12, projects: 100 };
 
 /** The pictures a brand card cycles through: its cover first, then the extra covers (no repeats). */
 export function cardSlides(b: Pick<Brand, 'image' | 'covers'>): string[] {
@@ -210,6 +222,18 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
     };
   });
 
+  // projects (content saved before the Projects page existed has none)
+  const list = Array.isArray(r.projects) ? r.projects : [];
+  if (list.length > LIMITS.projects) throw new Error(`Use at most ${LIMITS.projects} projects.`);
+  const projects: Project[] = list.map((p: any) => ({
+    title: str(p?.title, 80) || 'Untitled',
+    text: str(p?.text, 200),
+    categories: (Array.isArray(p?.categories) ? p.categories : []).filter((c: unknown) => typeof c === 'string' && seenCat.has(c)),
+    video: imageUrl(p?.video), // same rule as pictures: a path on this site or an https address
+    image: imageUrl(p?.image),
+    link: linkUrl(p?.link),
+  }));
+
   const paragraphs = (Array.isArray(about.paragraphs) ? about.paragraphs : [])
     .slice(0, LIMITS.paragraphs)
     .map((p: unknown) => str(p, 1200))
@@ -264,5 +288,6 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
     },
     categories,
     brands,
+    projects,
   };
 }
