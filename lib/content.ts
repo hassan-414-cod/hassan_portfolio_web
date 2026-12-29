@@ -48,6 +48,7 @@ export interface Project {
   video: string;        // uploaded video file
   image: string;        // picture, or the still shown before the video plays
   link: string;         // website, YouTube or Vimeo link
+  ratio: number;        // shape of the video or picture (width / height); 0 = not measured yet
 }
 
 export interface ServiceItem {
@@ -232,6 +233,7 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
     video: imageUrl(p?.video), // same rule as pictures: a path on this site or an https address
     image: imageUrl(p?.image),
     link: linkUrl(p?.link),
+    ratio: Number(p?.ratio) >= 0.2 && Number(p?.ratio) <= 5 ? Math.round(Number(p.ratio) * 10000) / 10000 : 0,
   }));
 
   const paragraphs = (Array.isArray(about.paragraphs) ? about.paragraphs : [])

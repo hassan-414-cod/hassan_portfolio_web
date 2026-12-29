@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { upload } from '@vercel/blob/client';
 import type { Project, SiteContent } from '../../lib/content';
 import { MAX_VIDEO_BYTES, embedFor } from '../../lib/video';
+import { sized } from '../../lib/img';
 import { Field, ImageField, uploadImage } from './fields';
 import { Grip, SortableItem, SortableList } from './Sortable';
 
@@ -13,9 +14,11 @@ type Mode = 'blob' | 'local' | 'none';
 const titleFrom = (name: string) =>
   name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim().slice(0, 80) || 'Untitled';
 
-/** A still from the video, used as its picture until you choose another. Missing one is not a problem. */
-async function stillFrom(file: File): Promise<string> {
+/** A still from the video, used as its picture until you choose another, and the video's shape.
+    Missing either one is not a problem. */
+async function stillFrom(file: File): Promise<{ image: string; ratio: number }> {
   const src = URL.createObjectURL(file);
+  let ratio = 0;
   try {
     const video = document.createElement('video');
     video.muted = true;
@@ -27,6 +30,7 @@ async function stillFrom(file: File): Promise<string> {
       video.onerror = () => fail(new Error('unreadable'));
       setTimeout(() => fail(new Error('timeout')), 15000);
     });
+    ratio = video.videoHeight ? video.videoWidth / video.videoHeight : 0;
     const at = Math.min(1, (Number.isFinite(video.duration) ? video.duration : 0) / 4);
     if (at > 0) {
       await new Promise<void>((ok) => {
@@ -40,11 +44,11 @@ async function stillFrom(file: File): Promise<string> {
     canvas.height = video.videoHeight;
     canvas.getContext('2d')!.drawImage(video, 0, 0);
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', 0.82));
-    if (!blob) return '';
+    if (!blob) return { image: '', ratio };
     const ext = blob.type === 'image/webp' ? 'webp' : 'png';
-    return await uploadImage(new File([blob], `still.${ext}`, { type: blob.type }));
+    return { image: await uploadImage(new File([blob], `still.${ext}`, { type: blob.type })), ratio };
   } catch {
-    return '';
+    return { image: '', ratio };
   } finally {
     URL.revokeObjectURL(src);
   }
@@ -94,7 +98,23 @@ export default function ProjectsPanel({
   const [newTag, setNewTag] = useState('');
   const full = data.projects.length >= 100;
 
-  const blank = (title: string): Project => ({ title, text: '', categories: [], video: '', image: '', link: '' });
+  const blank = (title: string): Project => ({ title, text: '', categories: [], video: '', image: '', link: '', ratio: 0 });
+
+  // The Projects page shapes each window before anything has loaded, so note the shape of pictures that have none yet.
+  const unmeasured = data.projects.filter((p) => !p.ratio && p.image).map((p) => p.image).join('\n');
+  useEffect(() => {
+    for (const url of unmeasured ? unmeasured.split('\n') : []) {
+      const img = new Image();
+      img.onload = () => {
+        if (!img.naturalHeight) return;
+        edit((d) => {
+          for (const p of d.projects) if (p.image === url && !p.ratio) p.ratio = img.naturalWidth / img.naturalHeight;
+        });
+      };
+      img.src = sized(url, 640);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unmeasured]);
 
   /** New projects go to the top, so the newest work is seen first. */
   async function addFiles(e: React.ChangeEvent<HTMLInputElement>) {
@@ -109,7 +129,7 @@ export default function ProjectsPanel({
         const project = blank(titleFrom(file.name));
         if (file.type.startsWith('video/')) {
           project.video = await uploadVideo(file, mode, (pct) => setBusy(`Uploading ${label} (${pct}%)`));
-          project.image = await stillFrom(file);
+          Object.assign(project, await stillFrom(file));
         } else {
           project.image = await uploadImage(file);
         }
@@ -179,7 +199,7 @@ export default function ProjectsPanel({
                   <div className="admin-field">
                     <span>Video</span>
                     <video className="admin-video" src={p.video} poster={p.image || undefined} controls preload="none" />
-                    <button type="button" className="admin-btn ghost small" onClick={() => edit((d) => { d.projects[i].video = ''; })}>
+                    <button type="button" className="admin-btn ghost small" onClick={() => edit((d) => { d.projects[i].video = ''; d.projects[i].ratio = 0; })}>
                       Remove video
                     </button>
                   </div>
@@ -200,7 +220,7 @@ export default function ProjectsPanel({
                 <ImageField
                   label={p.video ? 'Still picture (shown before the video plays)' : 'Picture'}
                   value={p.image}
-                  onChange={(v) => edit((d) => { d.projects[i].image = v; })}
+                  onChange={(v) => edit((d) => { d.projects[i].image = v; if (!d.projects[i].video) d.projects[i].ratio = 0; })}
                 />
                 <div className="admin-field">
                   <span>Categories (the drop-down on the Projects page)</span>

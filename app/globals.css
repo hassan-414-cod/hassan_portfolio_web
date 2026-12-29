@@ -2014,26 +2014,54 @@ a.cpage-card:hover {
   background: #0d1526; border: 1px solid var(--line); border-radius: 8px; color-scheme: dark;
 }
 .projects-filter select:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-/* columns, so tall reels and wide videos sit together without being cropped */
-.projects-wall { columns: 3; column-gap: 22px; }
-.project { break-inside: avoid; margin-bottom: 30px; }
-.project-media { position: relative; display: block; overflow: hidden; border-radius: 12px; background: #0d1526; }
-.project-media video, .project-media > img { display: block; width: 100%; height: auto; }
-.project-embed { aspect-ratio: 16 / 9; }
-.project-embed.vertical { aspect-ratio: 9 / 16; }
+/* Even rows: every window keeps the shape of its video or picture (--r is width / height), and the ones in a row
+   share the same height. A short last row stops growing at --row-max instead of becoming huge. */
+.projects-wall { --row: 430px; --row-max: 520px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 30px 20px; }
+.project { flex: var(--r) 1 calc(var(--r) * var(--row)); max-width: min(100%, calc(var(--r) * var(--row-max))); min-width: 0; }
+.project-media { position: relative; display: block; overflow: hidden; border-radius: 12px; background: #0d1526; aspect-ratio: var(--r); }
+.project-media video, .project-media > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .project-embed iframe, .project-embed img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
-.project-blank { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 20px; text-align: center; font-weight: 700; font-size: 20px; }
+.project-blank { display: grid; place-items: center; height: 100%; padding: 20px; text-align: center; font-weight: 700; font-size: 20px; }
 .project-sound {
   position: absolute; top: 10px; right: 10px; padding: 7px 12px; font: inherit; font-size: 12px; color: #fff; cursor: pointer;
   background: rgba(7, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px;
 }
+.project-media video { cursor: pointer; }
+.project-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.project-open img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.project-expand {
+  position: absolute; z-index: 1; top: 10px; left: 10px; display: grid; place-items: center; width: 32px; height: 32px; color: #fff; cursor: pointer;
+  background: rgba(7, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%;
+}
+.project-expand:hover { border-color: var(--orange); color: var(--orange); }
+/* full screen preview */
+html:has(dialog.lightbox[open]) { overflow: hidden; }
+.lightbox {
+  width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 12px; border: 0;
+  background: rgba(3, 6, 14, 0.96); color: #fff;
+}
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgba(3, 6, 14, 0.9); }
+/* as large as the screen allows, in the work's own shape (--r is width / height) */
+.lightbox-box { width: min(calc(100vw - 24px), calc((100dvh - 90px) * var(--r))); min-width: min(calc(100vw - 24px), 260px); }
+.lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 46px; }
+.lightbox-head h2 { margin: 0; font-size: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lightbox-close {
+  flex: none; padding: 8px 14px; font: inherit; font-size: 13px; color: #fff; cursor: pointer;
+  background: none; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px;
+}
+.lightbox-close:hover { border-color: var(--orange); color: var(--orange); }
+.lightbox-stage { aspect-ratio: var(--r); max-height: calc(100dvh - 90px); width: 100%; }
+.lightbox-stage video, .lightbox-stage img, .lightbox-stage iframe { display: block; width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 8px; }
 .project-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-top: 12px; }
 .project-foot h2 { font-size: 17px; margin: 0; }
 .project-foot p { margin: 4px 0 0; font-size: 14px; color: var(--sky); }
 .project-foot a { color: inherit; flex: none; }
 .project-foot a:hover { color: var(--orange); }
-@media (max-width: 900px) { .projects-wall { columns: 2; } }
+@media (max-width: 900px) { .projects-wall { --row: 340px; --row-max: 430px; } }
 @media (max-width: 560px) {
-  .projects-wall { columns: 1; }
+  /* one per line on a phone; tall ones stay short enough to see whole */
+  .projects-wall { display: block; }
+  .project { max-width: min(100%, calc(var(--r) * 75vh)); margin: 0 auto 30px; }
   .projects-filter, .projects-filter select { width: 100%; }
 }
