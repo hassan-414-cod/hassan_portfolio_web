@@ -2023,9 +2023,10 @@ a.cpage-card:hover {
 .project-embed iframe, .project-embed img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
 .project-blank { display: grid; place-items: center; height: 100%; padding: 20px; text-align: center; font-weight: 700; font-size: 20px; }
 .project-sound {
-  position: absolute; top: 10px; right: 10px; padding: 7px 12px; font: inherit; font-size: 12px; color: #fff; cursor: pointer;
-  background: rgba(7, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px;
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; color: #fff; cursor: pointer;
+  background: rgba(7, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%;
 }
+.project-sound:hover, .project-sound[aria-pressed='true'] { border-color: var(--orange); color: var(--orange); }
 .project-media video { cursor: pointer; }
 .project-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .project-open img { display: block; width: 100%; height: 100%; object-fit: contain; }

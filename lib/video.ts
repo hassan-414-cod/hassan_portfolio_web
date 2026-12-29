@@ -25,7 +25,7 @@ export function embedFor(link: string): Embed | null {
       host === 'youtu.be' ? parts[0] : short || parts[0] === 'embed' || parts[0] === 'live' ? parts[1] : u.searchParams.get('v');
     if (!id || !/^[\w-]{11}$/.test(id)) return null;
     return {
-      src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&playsinline=1&rel=0`,
+      src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&playsinline=1&rel=0&enablejsapi=1`,
       vertical: short,
     };
   }

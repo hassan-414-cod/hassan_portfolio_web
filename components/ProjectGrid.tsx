@@ -20,7 +20,23 @@ function useOnScreen<T extends Element>() {
   return [ref, on] as const;
 }
 
-type MediaProps = { project: Project; onOpen: () => void; resting: boolean };
+type MediaProps = {
+  project: Project;
+  onOpen: () => void;
+  resting: boolean;
+  sound: boolean; // this window is the one with sound on
+  onSound: () => void;
+};
+
+/* Speaker with a cross when muted, with sound waves when on. */
+function Speaker({ on }: { on: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4z" />
+      <path d={on ? 'M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14' : 'm16 9 6 6m0-6-6 6'} />
+    </svg>
+  );
+}
 
 /* The three dots on a window: opens what you wrote about the work, over the window. */
 function About({ project, className = '' }: { project: Project; className?: string }) {
@@ -66,9 +82,8 @@ function Expand({ title, onOpen }: { title: string; onOpen: () => void }) {
   );
 }
 
-function FileVideo({ project, onShape, onOpen, resting }: MediaProps & { onShape: (ratio: number) => void }) {
+function FileVideo({ project, onShape, onOpen, resting, sound, onSound }: MediaProps & { onShape: (ratio: number) => void }) {
   const [ref, on] = useOnScreen<HTMLVideoElement>();
-  const [muted, setMuted] = useState(true);
   const [still, setStill] = useState(false); // the visitor's device asks for less movement: play only when pressed
 
   useEffect(() => {
@@ -90,21 +105,37 @@ function FileVideo({ project, onShape, onOpen, resting }: MediaProps & { onShape
         ref={ref}
         src={project.video}
         poster={project.image ? sized(project.image, 1080) : undefined}
-        muted={muted}
+        muted={!sound}
         loop
         playsInline
         controls={still}
         preload={project.image ? 'none' : 'metadata'}
         aria-label={project.title}
         onClick={still ? undefined : onOpen}
+        // with the browser's own controls, starting one video stops the rest
+        onPlay={
+          still
+            ? (e) => {
+                const me = e.currentTarget;
+                document.querySelectorAll<HTMLVideoElement>('.project video').forEach((v) => v !== me && v.pause());
+              }
+            : undefined
+        }
         onLoadedMetadata={(e) => {
           const v = e.currentTarget;
           if (v.videoHeight) onShape(v.videoWidth / v.videoHeight);
         }}
       />
       {!still && (
-        <button type="button" className="project-sound" aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>
-          {muted ? 'Sound on' : 'Sound off'}
+        <button
+          type="button"
+          className="project-sound"
+          aria-pressed={sound}
+          aria-label={sound ? `Mute ${project.title}` : `Turn on sound for ${project.title}`}
+          title={sound ? 'Mute' : 'Turn sound on'}
+          onClick={onSound}
+        >
+          <Speaker on={sound} />
         </button>
       )}
       <Expand title={project.title} onOpen={onOpen} />
@@ -227,7 +258,7 @@ const linkLabel = (link: string) => {
 };
 
 /* One window, shaped like what it shows: wide for horizontal work, tall for portrait work. */
-function Card({ project, onOpen, resting }: { project: Project; onOpen: (ratio: number) => void; resting: boolean }) {
+function Card({ project, onOpen, resting, sound, onSound }: Omit<MediaProps, 'onOpen'> & { onOpen: (ratio: number) => void }) {
   const [measured, setMeasured] = useState(0);
   const embed = project.video ? null : embedFor(project.link);
 
@@ -246,7 +277,7 @@ function Card({ project, onOpen, resting }: { project: Project; onOpen: (ratio: 
   return (
     <article className="project" style={{ '--r': ratio } as CSSProperties}>
       <div className="project-window">
-        <Media project={project} onShape={setMeasured} onOpen={() => onOpen(ratio)} resting={resting} />
+        <Media project={project} onShape={setMeasured} onOpen={() => onOpen(ratio)} resting={resting} sound={sound} onSound={onSound} />
         <About project={project} className={project.video || embed || project.image ? 'after' : ''} />
       </div>
       <div className="project-foot">
@@ -266,6 +297,16 @@ function Card({ project, onOpen, resting }: { project: Project; onOpen: (ratio: 
 export default function ProjectGrid({ projects, categories }: { projects: Project[]; categories: Category[] }) {
   const [filter, setFilter] = useState('all');
   const [open, setOpen] = useState<{ project: Project; ratio: number } | null>(null);
+  const [sounding, setSounding] = useState(''); // only one window has sound at a time
+
+  // YouTube and Vimeo players have their own sound: quieten them when another video is turned up
+  useEffect(() => {
+    if (!sounding) return;
+    document.querySelectorAll<HTMLIFrameElement>('.project iframe').forEach((f) => {
+      const vimeo = f.src.includes('vimeo');
+      f.contentWindow?.postMessage(JSON.stringify(vimeo ? { method: 'setMuted', value: true } : { event: 'command', func: 'mute', args: [] }), '*');
+    });
+  }, [sounding]);
   const used = categories.filter((c) => projects.some((p) => p.categories.includes(c.slug)));
   const shown = filter === 'all' ? projects : projects.filter((p) => p.categories.includes(filter));
 
@@ -295,14 +336,22 @@ export default function ProjectGrid({ projects, categories }: { projects: Projec
         <p className="work-empty">Projects are coming soon.</p>
       ) : (
         <div className="projects-wall">
-          {shown.map((p) => (
-            <Card
-              key={`${p.title}|${p.video}|${p.image}|${p.link}`}
-              project={p}
-              resting={open !== null}
-              onOpen={(ratio) => setOpen({ project: p, ratio })}
-            />
-          ))}
+          {shown.map((p) => {
+            const id = `${p.title}|${p.video}|${p.image}|${p.link}`;
+            return (
+              <Card
+                key={id}
+                project={p}
+                resting={open !== null}
+                sound={sounding === id}
+                onSound={() => setSounding((s) => (s === id ? '' : id))}
+                onOpen={(ratio) => {
+                  setSounding('');
+                  setOpen({ project: p, ratio });
+                }}
+              />
+            );
+          })}
         </div>
       )}
       {open && <Preview project={open.project} ratio={open.ratio} onClose={() => setOpen(null)} />}
