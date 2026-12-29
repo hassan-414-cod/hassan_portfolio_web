@@ -44,6 +44,7 @@ export interface Brand {
 export interface Project {
   title: string;
   text: string;         // one line under the title (optional)
+  details: string;      // longer description, shown when the visitor asks for it (optional)
   categories: string[]; // tags, the same list the brands use
   video: string;        // uploaded video file
   image: string;        // picture, or the still shown before the video plays
@@ -229,6 +230,7 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
   const projects: Project[] = list.map((p: any) => ({
     title: str(p?.title, 80) || 'Untitled',
     text: str(p?.text, 200),
+    details: str(p?.details, 800),
     categories: (Array.isArray(p?.categories) ? p.categories : []).filter((c: unknown) => typeof c === 'string' && seenCat.has(c)),
     video: imageUrl(p?.video), // same rule as pictures: a path on this site or an https address
     image: imageUrl(p?.image),

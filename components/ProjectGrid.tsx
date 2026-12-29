@@ -22,6 +22,39 @@ function useOnScreen<T extends Element>() {
 
 type MediaProps = { project: Project; onOpen: () => void; resting: boolean };
 
+/* The three dots on a window: opens what you wrote about the work, over the window. */
+function About({ project, className = '' }: { project: Project; className?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!project.details) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className={`project-more ${className}`}
+        aria-expanded={open}
+        aria-label={`Details about ${project.title}`}
+        title="Details"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="12" cy="19" r="2" />
+        </svg>
+      </button>
+      {open && (
+        <div className="project-about">
+          <button type="button" className="project-about-close" aria-label="Close details" onClick={() => setOpen(false)}>
+            ✕
+          </button>
+          <h3>{project.title}</h3>
+          <p>{project.details}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
 /* The corner button on every window. */
 function Expand({ title, onOpen }: { title: string; onOpen: () => void }) {
   return (
@@ -167,6 +200,7 @@ function Preview({ project, ratio, onClose }: { project: Project; ratio: number;
           </button>
         </div>
         <div className="lightbox-stage">
+          <About project={project} />
           {project.video ? (
             <video ref={video} src={project.video} poster={project.image ? sized(project.image, 1920) : undefined} controls loop playsInline />
           ) : embed ? (
@@ -187,6 +221,11 @@ function Preview({ project, ratio, onClose }: { project: Project; ratio: number;
   );
 }
 
+const linkLabel = (link: string) => {
+  const src = embedFor(link)?.src;
+  return !src ? 'Visit website' : src.includes('youtube') ? 'Watch on YouTube' : 'Watch on Vimeo';
+};
+
 /* One window, shaped like what it shows: wide for horizontal work, tall for portrait work. */
 function Card({ project, onOpen, resting }: { project: Project; onOpen: (ratio: number) => void; resting: boolean }) {
   const [measured, setMeasured] = useState(0);
@@ -206,15 +245,16 @@ function Card({ project, onOpen, resting }: { project: Project; onOpen: (ratio: 
 
   return (
     <article className="project" style={{ '--r': ratio } as CSSProperties}>
-      <Media project={project} onShape={setMeasured} onOpen={() => onOpen(ratio)} resting={resting} />
+      <div className="project-window">
+        <Media project={project} onShape={setMeasured} onOpen={() => onOpen(ratio)} resting={resting} />
+        <About project={project} className={project.video || embed || project.image ? 'after' : ''} />
+      </div>
       <div className="project-foot">
-        <div>
-          <h2>{project.title}</h2>
-          {project.text && <p>{project.text}</p>}
-        </div>
+        <h2>{project.title}</h2>
+        {project.text && <p>{project.text}</p>}
         {project.link && (
-          <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.title}`}>
-            <ArrowUpRight size={20} />
+          <a href={project.link} target="_blank" rel="noopener noreferrer">
+            {linkLabel(project.link)} <ArrowUpRight size={14} />
           </a>
         )}
       </div>

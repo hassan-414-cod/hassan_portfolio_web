@@ -98,7 +98,7 @@ export default function ProjectsPanel({
   const [newTag, setNewTag] = useState('');
   const full = data.projects.length >= 100;
 
-  const blank = (title: string): Project => ({ title, text: '', categories: [], video: '', image: '', link: '', ratio: 0 });
+  const blank = (title: string): Project => ({ title, text: '', details: '', categories: [], video: '', image: '', link: '', ratio: 0 });
 
   // The Projects page shapes each window before anything has loaded, so note the shape of pictures that have none yet.
   const unmeasured = data.projects.filter((p) => !p.ratio && p.image).map((p) => p.image).join('\n');
@@ -195,6 +195,15 @@ export default function ProjectsPanel({
 
                 <Field label="Title" value={p.title} onChange={(v) => edit((d) => { d.projects[i].title = v; })} />
                 <Field label="One line about it (optional)" value={p.text} onChange={(v) => edit((d) => { d.projects[i].text = v; })} />
+                <Field
+                  label="Details (optional)"
+                  multiline
+                  rows={4}
+                  value={p.details || ''}
+                  placeholder="What the video is, your role, the results…"
+                  hint="Visitors see this when they press the ⋮ button on this project. Up to 800 characters."
+                  onChange={(v) => edit((d) => { d.projects[i].details = v; })}
+                />
                 {p.video && (
                   <div className="admin-field">
                     <span>Video</span>
@@ -212,7 +221,7 @@ export default function ProjectsPanel({
                     p.link && !/^https?:\/\//.test(p.link)
                       ? 'Start the link with https://'
                       : embedFor(p.link)
-                        ? 'This video will play on the Projects page.'
+                        ? 'This video will play on the Projects page, with a link to it underneath.'
                         : undefined
                   }
                   onChange={(v) => edit((d) => { d.projects[i].link = v.trim(); })}

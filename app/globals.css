@@ -2034,6 +2034,24 @@ a.cpage-card:hover {
   background: rgba(7, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%;
 }
 .project-expand:hover { border-color: var(--orange); color: var(--orange); }
+/* details button and panel */
+.project-window { position: relative; }
+.project-more {
+  position: absolute; z-index: 3; top: 10px; left: 10px; display: grid; place-items: center; width: 32px; height: 32px; color: #fff; cursor: pointer;
+  background: rgba(7, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%;
+}
+.project-more.after { left: 50px; }
+.project-more:hover, .project-more[aria-expanded='true'] { border-color: var(--orange); color: var(--orange); }
+.project-about {
+  position: absolute; z-index: 2; inset: 0; overflow: auto; padding: 56px 18px 18px; border-radius: 12px;
+  background: rgba(7, 12, 24, 0.94); text-align: left;
+}
+.project-about h3 { margin: 0 0 8px; font-size: 16px; }
+.project-about p { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.project-about-close {
+  position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; color: #fff; cursor: pointer;
+  background: none; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%;
+}
 /* full screen preview */
 html:has(dialog.lightbox[open]) { overflow: hidden; }
 .lightbox {
@@ -2051,12 +2069,12 @@ html:has(dialog.lightbox[open]) { overflow: hidden; }
   background: none; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px;
 }
 .lightbox-close:hover { border-color: var(--orange); color: var(--orange); }
-.lightbox-stage { aspect-ratio: var(--r); max-height: calc(100dvh - 90px); width: 100%; }
+.lightbox-stage { position: relative; aspect-ratio: var(--r); max-height: calc(100dvh - 90px); width: 100%; }
 .lightbox-stage video, .lightbox-stage img, .lightbox-stage iframe { display: block; width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 8px; }
-.project-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-top: 12px; }
+.project-foot { padding-top: 12px; overflow-wrap: anywhere; }
 .project-foot h2 { font-size: 17px; margin: 0; }
 .project-foot p { margin: 4px 0 0; font-size: 14px; color: var(--sky); }
-.project-foot a { color: inherit; flex: none; }
+.project-foot a { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--sky); text-decoration: underline; text-underline-offset: 3px; }
 .project-foot a:hover { color: var(--orange); }
 @media (max-width: 900px) { .projects-wall { --row: 340px; --row-max: 430px; } }
 @media (max-width: 560px) {
