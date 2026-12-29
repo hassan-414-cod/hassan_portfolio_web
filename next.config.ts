@@ -10,7 +10,10 @@ const nextConfig: NextConfig = {
   },
   // Allow access to remote image placeholder.
   images: {
+    // uploaded pictures are resized as they are served (see lib/img.ts); their names are never reused, so copies are kept for a month
+    minimumCacheTTL: 2678400,
     remotePatterns: [
+      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com', pathname: '/**' },
       {
         protocol: 'https',
         hostname: 'picsum.photos',

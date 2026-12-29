@@ -362,6 +362,43 @@ export default function AdminEditor({ initial, mode, locked }: { initial: SiteCo
               value={data.home.brandsTitle}
               onChange={(v) => edit((d) => { d.home.brandsTitle = v; })}
             />
+            <Field
+              label="Services section heading"
+              value={data.home.servicesTitle}
+              onChange={(v) => edit((d) => { d.home.servicesTitle = v; })}
+            />
+            <div className="admin-list-head">
+              <span>Services (drag to reorder; delete them all to hide the section)</span>
+              <button
+                type="button"
+                className="admin-btn"
+                disabled={data.home.services.length >= 12}
+                onClick={() => edit((d) => { d.home.services.push({ title: '', text: '' }); })}
+              >
+                + Add service
+              </button>
+            </div>
+            <SortableList
+              ids={data.home.services.map((_, i) => String(i))}
+              onMove={(from, to) => edit((d) => move(d.home.services, from, to))}
+            >
+              {data.home.services.map((s, i) => (
+                <SortableItem key={i} id={String(i)} className="admin-item">
+                  {(handle) => (
+                    <>
+                      <div className="admin-item-head">
+                        <Grip handle={handle} label={`Drag service ${i + 1}`} />
+                        <span className="admin-num">{i + 1}</span>
+                        <strong>{s.title || `Service ${i + 1}`}</strong>
+                        <button type="button" className="admin-btn danger small" onClick={() => edit((d) => { d.home.services.splice(i, 1); })}>Delete</button>
+                      </div>
+                      <Field label="Name" value={s.title} onChange={(v) => edit((d) => { d.home.services[i].title = v; })} />
+                      <Field label="One line about it" multiline rows={2} value={s.text} onChange={(v) => edit((d) => { d.home.services[i].text = v; })} />
+                    </>
+                  )}
+                </SortableItem>
+              ))}
+            </SortableList>
             <div className="admin-two">
               <Field
                 label="Bottom line: question"

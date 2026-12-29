@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from './Icons';
 import { cardSlides, type Brand, type Category } from '../lib/content';
+import { sized } from '../lib/img';
 
 /* The picture on a brand card. With several cover pictures they fade through one after another;
    each card starts at a slightly different moment so the whole grid does not flip at once. */
@@ -28,7 +29,7 @@ function CardMedia({ brand }: { brand: Brand }) {
 
   if (slides.length === 0) return <div className="work-media" style={{ background: brand.cover }} />;
   if (slides.length === 1) {
-    return <div className="work-media" style={{ background: `center top / cover no-repeat url(${slides[0]})` }} />;
+    return <div className="work-media" style={{ background: `center top / cover no-repeat url(${sized(slides[0], 1080)})` }} />;
   }
   const current = at % slides.length;
   return (
@@ -37,7 +38,7 @@ function CardMedia({ brand }: { brand: Brand }) {
         <div
           key={src}
           className={`work-slide${i === current ? ' on' : ''}`}
-          style={{ backgroundImage: `url(${src})` }}
+          style={{ backgroundImage: `url(${sized(src, 1080)})` }}
           aria-hidden
         />
       ))}

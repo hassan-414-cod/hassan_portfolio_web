@@ -7,7 +7,7 @@ import { ArrowUpRight, Monogram } from './Icons';
 
 /* Shared top bar for every page. Flat, and not fixed: it scrolls away with the page.
    `lined` adds the thin line under it (used on the Me page). */
-export default function Navbar({ name, lined = false }: { name: string; lined?: boolean }) {
+export default function Navbar({ name, lined = false, services = true }: { name: string; lined?: boolean; services?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setIsMenuOpen(false);
@@ -21,7 +21,7 @@ export default function Navbar({ name, lined = false }: { name: string; lined?: 
       </Link>
       <ul className={`nav-center ${isMenuOpen ? 'active' : ''}`}>
         <li><Link href="/#work" className="nav-link" onClick={close}>Work</Link></li>
-        <li><Link href="/#services" className="nav-link" onClick={close}>Services</Link></li>
+        {services && <li><Link href="/#services" className="nav-link" onClick={close}>Services</Link></li>}
         <li>
           <Link href="/about" className={`nav-link ${onMe ? 'current' : ''}`} aria-current={onMe ? 'page' : undefined} onClick={close}>
             Me

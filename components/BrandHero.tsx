@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from './Icons';
 import type { GalleryItem } from '../lib/content';
+import { sized } from '../lib/img';
 
 /* The big picture on a brand page, with the 01 / 04 arrows. Each slide is one gallery item. */
 export default function BrandHero({ slides, label }: { slides: GalleryItem[]; label: string }) {
@@ -17,7 +18,7 @@ export default function BrandHero({ slides, label }: { slides: GalleryItem[]; la
       className="brand-hero"
       role="img"
       aria-label={`${label}: ${s.title}`}
-      style={{ background: s.image ? `center top / cover no-repeat url(${s.image})` : s.cover }}
+      style={{ background: s.image ? `center top / cover no-repeat url(${sized(s.image, 1200)})` : s.cover }}
     >
       {total > 1 && (
         <div className="slider">

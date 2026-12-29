@@ -39,6 +39,11 @@ export interface Brand {
   gallery: GalleryItem[];
 }
 
+export interface ServiceItem {
+  title: string;
+  text: string;
+}
+
 export interface JourneyItem {
   when: string;  // e.g. a year or a phase ("2021", "Today")
   title: string;
@@ -61,6 +66,8 @@ export interface SiteContent {
     heroTitle: string;       // line breaks are kept; the orange full stop is added for you
     heroSub: string;
     brandsTitle: string;
+    servicesTitle: string;
+    services: ServiceItem[]; // the Services section under the brands (empty = hidden, with its menu link)
     ctaTitle: string;
     ctaLabel: string;
   };
@@ -85,7 +92,7 @@ export const DEFAULT_COVER = 'linear-gradient(135deg, #2b3f66, #0d1830)';
 
 // ---------- checks ----------
 
-const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20, journey: 20, covers: 8 };
+const LIMITS = { brands: 60, gallery: 40, paragraphs: 10, categories: 20, journey: 20, covers: 8, services: 12 };
 
 /** The pictures a brand card cycles through: its cover first, then the extra covers (no repeats). */
 export function cardSlides(b: Pick<Brand, 'image' | 'covers'>): string[] {
@@ -216,6 +223,14 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
         .map((j: any) => ({ when: str(j?.when, 30), title: str(j?.title, 100), text: str(j?.text, 800) }))
         .filter((j: JourneyItem) => j.title || j.text);
 
+  // Services: content saved before the section existed gets the defaults; once saved, an empty list stays empty.
+  const services: ServiceItem[] = home.services === undefined
+    ? fallback.home.services
+    : (Array.isArray(home.services) ? home.services : [])
+        .slice(0, LIMITS.services)
+        .map((s: any) => ({ title: str(s?.title, 80), text: str(s?.text, 300) }))
+        .filter((s: ServiceItem) => s.title || s.text);
+
   return {
     site: {
       name: str(site.name, 60) || fallback.site.name,
@@ -232,6 +247,8 @@ export function sanitizeContent(raw: unknown, fallback: SiteContent): SiteConten
       heroTitle: str(home.heroTitle, 120) || fallback.home.heroTitle,
       heroSub: str(home.heroSub, 240),
       brandsTitle: str(home.brandsTitle, 80) || fallback.home.brandsTitle,
+      servicesTitle: home.servicesTitle === undefined ? fallback.home.servicesTitle : str(home.servicesTitle, 80),
+      services,
       ctaTitle: str(home.ctaTitle, 80),
       ctaLabel: str(home.ctaLabel, 40),
     },

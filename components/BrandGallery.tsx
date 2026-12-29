@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { galleryTypes, type GalleryItem, type GalleryType } from '../lib/content';
+import { sized } from '../lib/img';
 
 type Filter = 'all' | GalleryType;
 
@@ -45,7 +46,7 @@ export default function BrandGallery({ items }: { items: GalleryItem[] }) {
               </figcaption>
             </>
           );
-          const style = { background: g.image ? `center top / cover no-repeat url(${g.image})` : g.cover };
+          const style = { background: g.image ? `center top / cover no-repeat url(${sized(g.image, 1080)})` : g.cover };
           return g.link ? (
             <a key={i} className="tile tile-link" style={style} href={g.link} target="_blank" rel="noopener noreferrer">
               {inner}

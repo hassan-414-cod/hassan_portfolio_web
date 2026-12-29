@@ -4,6 +4,7 @@ import Lines from '../../components/Lines';
 import LampPhoto from '../../components/LampPhoto';
 import { ArrowUpRight } from '../../components/Icons';
 import { getContent } from '../../lib/storage';
+import { sized } from '../../lib/img';
 
 export const dynamic = 'force-dynamic'; // always shows what was last saved in /admin
 
@@ -11,6 +12,8 @@ export const metadata = { title: 'Me' };
 
 export default async function About() {
   const { about } = await getContent();
+  // only uploaded photos are resized; the built-in ones are already small
+  const small = (src: string) => (src.startsWith('https://') ? sized(src, 1920) : src);
 
   return (
     <div className="page-shell">
@@ -37,13 +40,13 @@ export default async function About() {
 
         {about.photo && about.photoColor ? (
           <section className="about-photo lamp" aria-label="Photo">
-            <LampPhoto bw={about.photo} color={about.photoColor} lamp={about.photoLamp} shadow={about.photoShadow} alt={`Portrait of ${about.title.replace(/\s+/g, ' ')}`} />
+            <LampPhoto bw={small(about.photo)} color={small(about.photoColor)} lamp={small(about.photoLamp)} shadow={small(about.photoShadow)} alt={`Portrait of ${about.title.replace(/\s+/g, ' ')}`} />
           </section>
         ) : (
           <section
             className="about-photo"
             aria-label="Photo"
-            style={about.photo ? { background: `center / cover no-repeat url(${about.photo})` } : undefined}
+            style={about.photo ? { background: `center / cover no-repeat url(${small(about.photo)})` } : undefined}
           ></section>
         )}
       </main>

@@ -5,6 +5,7 @@ import WorkGrid from '../components/WorkGrid';
 import Lines from '../components/Lines';
 import { ArrowUpRight } from '../components/Icons';
 import { getContent } from '../lib/storage';
+import { sized } from '../lib/img';
 
 export const dynamic = 'force-dynamic'; // always shows what was last saved in /admin
 
@@ -23,7 +24,7 @@ export default async function Home() {
         {home.heroImage && (
           <div className="home-hero-media">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="home-hero-img" src={home.heroImage} alt="" fetchPriority="high" />
+            <img className="home-hero-img" src={sized(home.heroImage, 1920)} alt="" fetchPriority="high" />
           </div>
         )}
         <SiteNav />
@@ -42,6 +43,21 @@ export default async function Home() {
       </header>
 
       <WorkGrid title={home.brandsTitle} brands={brands} categories={categories} />
+
+      {home.services.length > 0 && (
+        <section className="services" id="services" aria-label={home.servicesTitle || 'Services'}>
+          <h2 className="work-title">{home.servicesTitle || 'Services'}</h2>
+          <ul className="services-list">
+            {home.services.map((s, i) => (
+              <li key={i} className="service">
+                <span className="service-num">{String(i + 1).padStart(2, '0')}</span>
+                {s.title && <h3>{s.title}</h3>}
+                {s.text && <p>{s.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <footer className="cta">
         <div className="cta-inner">
